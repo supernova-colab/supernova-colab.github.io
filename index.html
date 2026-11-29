@@ -732,5 +732,9 @@ try{var s=localStorage.getItem('sn_member');if(s)show(s)}catch(e){}
 })();
 
 </script>
+<script>
+(function(){var V="202611281806";function chk(){fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();if(t&&t!==V){try{if(sessionStorage.getItem("snv")===t)return;sessionStorage.setItem("snv",t)}catch(e){}location.replace(location.pathname+"?v="+t+location.hash)}}).catch(function(){})}
+chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});})();
+</script>
 </body>
 </html>
