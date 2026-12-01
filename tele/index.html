@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RXT · Tele</title>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>// ---------- Monigotes animados (vista lateral, mirando a la derecha) ----------
+// Ángulos absolutos en grados. Piernas y brazos: 0 = hacia abajo, +90 = al frente (derecha), 180 = arriba.
+// Torso (t): 0 = vertical hacia arriba, +90 = horizontal al frente.
+const FIG = (() => {
+  const S = o => Object.assign({ t: 0, nl: [0, 0], fl: [4, 2], na: [0, 0], fa: [5, 3], lift: 0, ballUp: 0, rope: 0 }, o);
+  const stand = S({});
+  const squat = S({ t: 40, nl: [85, -30], fl: [88, -28], na: [90, 90], fa: [95, 95] });
+  const plankUp = S({ t: 64, nl: [-64, -64], fl: [-62, -62], na: [0, 0], fa: [3, 3] });
+  const rack = { na: [35, 170], fa: [38, 172] };
+  const over = { na: [176, 180], fa: [178, 180] };
+  const EX = {
+    sentadilla: { n: 'Sentadilla', p: [S({ na: [10, 5], fa: [12, 8] }), squat], d: [0.9, 0.9] },
+    salto_sentadilla: { n: 'Sentadilla con salto', p: [S({ t: 40, nl: [85, -30], fl: [88, -28], na: [-30, -20], fa: [-26, -18] }), S({ na: [170, 175], fa: [172, 178], lift: 10 })], d: [0.45, 0.6] },
+    lagartija: { n: 'Lagartija', p: [plankUp, S({ t: 74, nl: [-74, -74], fl: [-72, -72], na: [-70, 20], fa: [-66, 22] })], d: [0.8, 0.8] },
+    plancha: { n: 'Plancha', p: [S({ t: 77, nl: [-77, -77], fl: [-75, -75], na: [0, 90], fa: [3, 92] }), S({ t: 78, nl: [-78, -78], fl: [-76, -76], na: [0, 90], fa: [3, 92] })], d: [1.4, 1.4] },
+    burpee: { n: 'Burpee', p: [stand, S({ t: 65, nl: [80, -35], fl: [82, -33], na: [12, 12], fa: [14, 14] }), plankUp, S({ t: 65, nl: [80, -35], fl: [82, -33], na: [12, 12], fa: [14, 14] }), S({ na: [175, 178], fa: [176, 180], lift: 9 })], d: [0.35, 0.35, 0.35, 0.35, 0.5] },
+    jumping_jack: { n: 'Jumping jack', front: true, p: [S({ nl: [5, 5], fl: [5, 5], na: [14, 12], fa: [14, 12] }), S({ nl: [22, 22], fl: [22, 22], na: [165, 168], fa: [165, 168], lift: 3 })], d: [0.4, 0.4] },
+    zancada: { n: 'Zancada', p: [S({ na: [8, 4], fa: [10, 6] }), S({ nl: [80, 0], fl: [-15, -85], na: [8, 4], fa: [10, 6] })], d: [0.9, 0.9] },
+    mountain_climber: { n: 'Mountain climber', p: [S({ t: 64, nl: [70, -70], fl: [-64, -64], na: [0, 0], fa: [3, 3] }), S({ t: 64, nl: [-64, -64], fl: [70, -70], na: [0, 0], fa: [3, 3] })], d: [0.3, 0.3] },
+    peso_muerto: { n: 'Peso muerto', eq: 'barbell', p: [stand, S({ t: 70, nl: [20, -5], fl: [22, -4], na: [0, 0], fa: [2, 2] })], d: [1, 1] },
+    swing: { n: 'Swing con kettlebell', eq: 'kb', p: [S({ t: 60, nl: [20, -8], fl: [22, -6], na: [-25, -25], fa: [-23, -23] }), S({ t: -5, na: [92, 92], fa: [94, 94] })], d: [0.6, 0.6] },
+    press: { n: 'Press de hombro', eq: 'db', p: [S(rack), S(over)], d: [0.8, 0.8] },
+    thruster: { n: 'Thruster', eq: 'barbell', p: [S(Object.assign({ t: 35, nl: [85, -30], fl: [88, -28] }, rack)), S(over)], d: [0.8, 0.7] },
+    remo: { n: 'Remo con mancuerna', eq: 'db', p: [S({ t: 60, nl: [20, -5], fl: [22, -4], na: [0, 0], fa: [3, 2] }), S({ t: 60, nl: [20, -5], fl: [22, -4], na: [-70, 0], fa: [-66, 2] })], d: [0.8, 0.8] },
+    abdominal: { n: 'Abdominal', p: [S({ t: -85, nl: [140, 40], fl: [142, 42], na: [-90, -90], fa: [-92, -92], hipY: 88, x: 52 }), S({ t: 15, nl: [140, 40], fl: [142, 42], na: [100, 100], fa: [102, 102], hipY: 88, x: 52 })], d: [0.9, 0.9] },
+    salto_cajon: { n: 'Salto al cajón', eq: 'box', p: [S({ t: 35, nl: [70, -30], fl: [72, -28], na: [-30, -20], fa: [-26, -18], x: 30 }), S({ na: [20, 10], fa: [22, 12], x: 67, lift: 14 })], d: [0.7, 0.9] },
+    dominada: { n: 'Dominada', eq: 'bar', p: [S({ nl: [5, -5], fl: [8, -3], na: [178, 180], fa: [178, 180], anchor: 1 }), S({ nl: [12, -6], fl: [15, -4], na: [20, 175], fa: [22, 176], anchor: 1 })], d: [0.9, 0.9] },
+    wall_ball: { n: 'Wall ball', eq: 'ball', p: [S(Object.assign({ t: 35, nl: [85, -30], fl: [88, -28] }, rack)), S(Object.assign({ ballUp: 8 }, over))], d: [0.8, 0.6] },
+    cuerda: { n: 'Saltar cuerda', eq: 'rope', p: [S({ nl: [3, -3], fl: [5, -2], na: [20, 60], fa: [22, 62], rope: 0 }), S({ nl: [3, -3], fl: [5, -2], na: [20, 60], fa: [22, 62], rope: 1, lift: 6 })], d: [0.25, 0.25] },
+    puente: { n: 'Puente de glúteo', p: [S({ t: -95, nl: [130, 30], fl: [132, 32], na: [90, 90], fa: [92, 92], hipY: 87, x: 52 }), S({ t: -110, nl: [100, 15], fl: [102, 17], na: [90, 90], fa: [92, 92], hipY: 77, x: 52 })], d: [0.9, 0.9] },
+    rodillas: { n: 'Rodillas arriba', p: [S({ nl: [85, 0], fl: [-5, 5], na: [-35, 40], fa: [35, 110], lift: 3 }), S({ nl: [-5, 5], fl: [85, 0], na: [35, 110], fa: [-35, 40], lift: 3 })], d: [0.3, 0.3] },
+    otro: { n: 'Otro ejercicio', p: [S({ na: [10, 5], fa: [12, 8] }), S({ na: [14, 8], fa: [16, 10], t: 3 })], d: [1.2, 1.2] }
+  };
+  // ---- arquetipos extra (movimientos base) ----
+  const SQ = { t: 40, nl: [85, -30], fl: [88, -28] };
+  const HG = { t: 72, nl: [22, -6], fl: [24, -5] };
+  const DIP = { t: 14, nl: [32, -22], fl: [34, -20] };
+  const DOWN = { na: [0, 0], fa: [3, 3] };
+  const LY = { t: -88, hipY: 86, x: 54 };
+  const Q4 = { t: 88, nl: [0, -90], fl: [2, -88] };
+  const A = (o, ...m) => S(Object.assign({}, o, ...m));
+  Object.assign(EX, {
+    sq_over: { n: 'Sentadilla overhead', p: [A(over), A(SQ, over, { t: 18 })], d: [0.9, 0.9] },
+    sq_front: { n: 'Sentadilla frontal', p: [A(rack), A(SQ, rack, { t: 28 })], d: [0.9, 0.9] },
+    sq_iso: { n: 'Sentadilla isométrica', p: [A(SQ, { t: 12, na: [90, 90], fa: [92, 92] }), A(SQ, { t: 13, na: [92, 92], fa: [94, 94] })], d: [1.4, 1.4] },
+    sumo: { n: 'Sentadilla sumo', front: true, p: [A({ nl: [24, 24], fl: [24, 24], na: [6, 6], fa: [6, 6] }), A({ nl: [62, 12], fl: [62, 12], na: [6, 6], fa: [6, 6] })], d: [0.9, 0.9] },
+    pistol: { n: 'Sentadilla a una pierna', p: [A({ nl: [0, 0], fl: [35, 35], na: [90, 90], fa: [92, 92] }), A({ t: 45, nl: [85, -32], fl: [92, 92], na: [90, 90], fa: [92, 92] })], d: [1, 1] },
+    lunge_jump: { n: 'Zancada con salto', p: [A({ nl: [80, 0], fl: [-15, -85], na: [20, 10], fa: [-20, 5] }), A({ nl: [20, -10], fl: [-10, -30], na: [60, 40], fa: [-30, 0], lift: 11 }), A({ fl: [80, 0], nl: [-15, -85], fa: [20, 10], na: [-20, 5] }), A({ fl: [20, -10], nl: [-10, -30], fa: [60, 40], na: [-30, 0], lift: 11 })], d: [0.35, 0.35, 0.35, 0.35] },
+    lunge_lat: { n: 'Zancada lateral', front: true, p: [A({ nl: [6, 6], fl: [6, 6], na: [10, 10], fa: [10, 10] }), A({ t: 8, nl: [62, -12], fl: [38, 38], na: [30, 30], fa: [30, 30] })], d: [0.9, 0.9] },
+    step_up: { n: 'Step up', p: [A({ na: [5, 5], fa: [7, 7] }), A({ nl: [85, 0], na: [-25, 20], fa: [25, 40] }), A({ lift: 13, fl: [60, 0], na: [5, 5], fa: [7, 7] }), A({ nl: [85, 0], na: [-25, 20], fa: [25, 40] })], d: [0.5, 0.6, 0.5, 0.6] },
+    calf: { n: 'Elevación de talones', p: [A(DOWN), A(DOWN, { lift: 5 })], d: [0.7, 0.7] },
+    rdl: { n: 'Peso muerto rumano', p: [A(DOWN), A(DOWN, { t: 78, nl: [12, -2], fl: [14, -1] })], d: [1, 1] },
+    sl_dl: { n: 'Peso muerto a una pierna', p: [A(DOWN, { fl: [-5, -5] }), A(DOWN, { t: 85, nl: [6, 0], fl: [-82, -82] })], d: [1, 1] },
+    gm: { n: 'Buenos días', p: [A({ na: [-35, 150], fa: [-33, 152] }), A({ t: 80, nl: [14, -4], fl: [16, -3], na: [-35, 150], fa: [-33, 152] })], d: [1, 1] },
+    clean: { n: 'Clean', p: [A(DOWN, { t: 68, nl: [38, -14], fl: [40, -12] }), A(DOWN, { t: 8, nl: [4, -2], fl: [6, 0], lift: 4 }), A(rack, { t: 18, nl: [45, -25], fl: [47, -23] }), A(rack)], d: [0.45, 0.25, 0.4, 0.8] },
+    snatch: { n: 'Snatch', p: [A(DOWN, { t: 68, nl: [38, -14], fl: [40, -12] }), A(DOWN, { t: 6, lift: 5, na: [30, 30], fa: [32, 32] }), A(over, { t: 18, nl: [80, -30], fl: [82, -28] }), A(over)], d: [0.45, 0.25, 0.45, 0.8] },
+    push_press: { n: 'Push press', p: [A(rack), A(DIP, rack), A(over, { lift: 2 })], d: [0.6, 0.3, 0.8] },
+    jerk: { n: 'Jerk', p: [A(rack), A(DIP, rack), A(over, { nl: [40, -10], fl: [-25, -70] }), A(over)], d: [0.6, 0.3, 0.6, 0.6] },
+    curl: { n: 'Curl de bíceps', p: [A(DOWN), A({ na: [6, 150], fa: [8, 152] })], d: [0.8, 0.8] },
+    tri: { n: 'Extensión de tríceps', p: [A({ na: [176, 176], fa: [178, 178] }), A({ na: [176, 18], fa: [178, 20] })], d: [0.8, 0.8] },
+    lat_raise: { n: 'Elevación lateral', front: true, p: [A({ na: [10, 10], fa: [10, 10] }), A({ na: [86, 86], fa: [86, 86] })], d: [0.8, 0.8] },
+    front_raise: { n: 'Elevación frontal', p: [A(DOWN), A({ na: [90, 90], fa: [92, 92] })], d: [0.8, 0.8] },
+    up_row: { n: 'Remo al mentón', p: [A(DOWN), A({ na: [-62, 125], fa: [-60, 127] })], d: [0.8, 0.8] },
+    row2: { n: 'Remo inclinado', p: [A(HG, DOWN, { t: 62 }), A(HG, { t: 62, na: [-72, 2], fa: [-70, 4] })], d: [0.8, 0.8] },
+    bench: { n: 'Press de pecho', p: [A(LY, { nl: [140, 40], fl: [142, 42], na: [178, 180], fa: [176, 180] }), A(LY, { nl: [140, 40], fl: [142, 42], na: [72, 180], fa: [74, 180] })], d: [0.8, 0.8] },
+    pullover: { n: 'Pullover', p: [A(LY, { nl: [140, 40], fl: [142, 42], na: [176, 178], fa: [178, 180] }), A(LY, { nl: [140, 40], fl: [142, 42], na: [-80, -82], fa: [-78, -80] })], d: [1, 1] },
+    crunch: { n: 'Crunch', p: [A(LY, { nl: [140, 40], fl: [142, 42], na: [-150, 20], fa: [-148, 22] }), A(LY, { t: -52, nl: [140, 40], fl: [142, 42], na: [-150, 20], fa: [-148, 22] })], d: [0.7, 0.7] },
+    v_up: { n: 'V-up', p: [A(LY, { nl: [90, 90], fl: [92, 92], na: [-90, -90], fa: [-92, -92] }), A(LY, { t: -40, nl: [140, 140], fl: [142, 142], na: [140, 140], fa: [142, 142] })], d: [0.8, 0.8] },
+    leg_raise: { n: 'Elevación de piernas', p: [A(LY, { nl: [92, 92], fl: [94, 94], na: [90, 90], fa: [92, 92] }), A(LY, { nl: [176, 176], fl: [178, 178], na: [90, 90], fa: [92, 92] })], d: [0.9, 0.9] },
+    flutter: { n: 'Flutter kicks', p: [A(LY, { t: -80, nl: [100, 100], fl: [125, 125], na: [90, 90], fa: [92, 92] }), A(LY, { t: -80, nl: [125, 125], fl: [100, 100], na: [90, 90], fa: [92, 92] })], d: [0.3, 0.3] },
+    hollow: { n: 'Hollow hold', p: [A(LY, { t: -72, nl: [104, 104], fl: [106, 106], na: [-108, -108], fa: [-110, -110] }), A(LY, { t: -74, nl: [102, 102], fl: [104, 104], na: [-106, -106], fa: [-108, -108] })], d: [1.4, 1.4] },
+    twist: { n: 'Russian twist', p: [A(LY, { t: -42, nl: [130, 48], fl: [132, 50], na: [55, 70], fa: [70, 85] }), A(LY, { t: -42, nl: [130, 48], fl: [132, 50], na: [100, 115], fa: [115, 130] })], d: [0.5, 0.5] },
+    dead_bug: { n: 'Dead bug', p: [A(LY, { nl: [150, 60], fl: [152, 62], na: [178, 178], fa: [180, 180] }), A(LY, { nl: [96, 96], fl: [152, 62], na: [178, 178], fa: [-95, -95] }), A(LY, { nl: [150, 60], fl: [152, 62], na: [178, 178], fa: [180, 180] }), A(LY, { nl: [150, 60], fl: [96, 96], na: [-95, -95], fa: [180, 180] })], d: [0.6, 0.6, 0.6, 0.6] },
+    superman: { n: 'Superman', p: [S({ t: 90, hipY: 86, x: 40, nl: [-90, -90], fl: [-88, -88], na: [90, 90], fa: [92, 92] }), S({ t: 74, hipY: 86, x: 40, nl: [-74, -74], fl: [-72, -72], na: [104, 104], fa: [106, 106] })], d: [0.9, 0.9] },
+    bird_dog: { n: 'Bird dog', p: [A(Q4, DOWN), A(Q4, { na: [92, 92], fa: [3, 3], fl: [-90, -90] }), A(Q4, DOWN), A(Q4, { fa: [92, 92], na: [0, 0], nl: [-90, -90] })], d: [0.7, 0.7, 0.7, 0.7] },
+    kickback: { n: 'Patada de glúteo', p: [A(Q4, DOWN), A(Q4, DOWN, { nl: [-95, -175] })], d: [0.6, 0.6] },
+    shoulder_tap: { n: 'Plancha con toque de hombro', p: [plankUp, S(Object.assign({}, plankUp, { na: [40, 165] })), plankUp, S(Object.assign({}, plankUp, { fa: [40, 165] }))], d: [0.4, 0.4, 0.4, 0.4] },
+    plank_jack: { n: 'Plank jack', p: [plankUp, S(Object.assign({}, plankUp, { nl: [-54, -54], fl: [-72, -72], lift: 3 }))], d: [0.35, 0.35] },
+    bear: { n: 'Bear crawl', p: [S({ t: 82, nl: [55, -35], fl: [15, -60], na: [15, 15], fa: [-12, -12] }), S({ t: 82, fl: [55, -35], nl: [15, -60], fa: [15, 15], na: [-12, -12] })], d: [0.45, 0.45] },
+    inchworm: { n: 'Inchworm', p: [A(DOWN), S({ t: 118, nl: [0, 0], fl: [2, 2], na: [5, 5], fa: [7, 7] }), plankUp, S({ t: 118, nl: [0, 0], fl: [2, 2], na: [5, 5], fa: [7, 7] })], d: [0.7, 0.8, 0.8, 0.7] },
+    crab: { n: 'Caminata de cangrejo', p: [S({ t: -112, nl: [80, 2], fl: [60, -10], na: [-12, -12], fa: [-20, -20] }), S({ t: -112, fl: [80, 2], nl: [60, -10], fa: [-12, -12], na: [-20, -20] })], d: [0.45, 0.45] },
+    pike: { n: 'Lagartija pike', p: [S({ t: 140, nl: [-40, -40], fl: [-38, -38], na: [0, 0], fa: [2, 2] }), S({ t: 150, nl: [-36, -36], fl: [-34, -34], na: [-75, 20], fa: [-73, 22] })], d: [0.8, 0.8] },
+    hspu: { n: 'Parada de manos con flexión', p: [S({ t: 180, nl: [180, 180], fl: [178, 178], na: [0, 0], fa: [2, 2] }), S({ t: 180, nl: [180, 180], fl: [178, 178], na: [-55, 45], fa: [-53, 47] })], d: [0.9, 0.9] },
+    dips: { n: 'Fondos', p: [S({ t: 5, hipY: 58, x: 50, nl: [20, -80], fl: [22, -78], na: [-8, -8], fa: [-6, -6] }), S({ t: 25, hipY: 68, x: 50, nl: [20, -80], fl: [22, -78], na: [-85, 5], fa: [-83, 7] })], d: [0.8, 0.8] },
+    t2b: { n: 'Toes to bar', eq: 'bar', p: [S({ nl: [5, 5], fl: [7, 7], na: [178, 180], fa: [178, 180], anchor: 1 }), S({ t: -18, nl: [160, 160], fl: [158, 158], na: [165, 172], fa: [166, 173], anchor: 1 })], d: [0.7, 0.8] },
+    k2e: { n: 'Rodillas al pecho colgado', eq: 'bar', p: [S({ nl: [5, 5], fl: [7, 7], na: [178, 180], fa: [178, 180], anchor: 1 }), S({ t: -12, nl: [120, 10], fl: [118, 8], na: [170, 176], fa: [171, 177], anchor: 1 })], d: [0.7, 0.7] },
+    ring_row: { n: 'Remo invertido', eq: 'bar', p: [S({ t: -62, nl: [62, 62], fl: [64, 64], na: [150, 150], fa: [152, 152], anchor: 1 }), S({ t: -55, nl: [62, 62], fl: [64, 64], na: [70, 170], fa: [72, 172], anchor: 1 })], d: [0.8, 0.8] },
+    tuck: { n: 'Salto con rodillas al pecho', p: [A(DIP, { t: 30, nl: [60, -30], fl: [62, -28], na: [-35, -25], fa: [-33, -23] }), A({ nl: [115, -10], fl: [117, -8], na: [70, 60], fa: [72, 62], lift: 17 })], d: [0.4, 0.5] },
+    broad: { n: 'Salto largo', p: [S({ t: 45, nl: [80, -30], fl: [82, -28], na: [-40, -30], fa: [-38, -28], x: 32 }), S({ t: 20, nl: [70, -10], fl: [72, -8], na: [150, 160], fa: [152, 162], lift: 12, x: 50 }), S({ t: 38, nl: [80, -25], fl: [82, -23], na: [60, 70], fa: [62, 72], x: 68 })], d: [0.4, 0.45, 0.7] },
+    butt_kick: { n: 'Talones a glúteos', p: [A({ nl: [0, 0], fl: [-12, -160], na: [-30, 40], fa: [30, 110], lift: 3 }), A({ fl: [0, 0], nl: [-12, -160], fa: [-30, 40], na: [30, 110], lift: 3 })], d: [0.25, 0.25] },
+    run: { n: 'Correr', p: [A({ t: 10, nl: [60, -8], fl: [-30, -105], na: [-40, 40], fa: [40, 115], lift: 4 }), A({ t: 10, fl: [60, -8], nl: [-30, -105], fa: [-40, 40], na: [40, 115], lift: 4 })], d: [0.3, 0.3] },
+    carry: { n: 'Caminata del granjero', p: [A(DOWN, { nl: [24, 0], fl: [-20, -32] }), A(DOWN, { fl: [24, 0], nl: [-20, -32] })], d: [0.5, 0.5] },
+    carry_over: { n: 'Caminata overhead', p: [A(over, { nl: [24, 0], fl: [-20, -32] }), A(over, { fl: [24, 0], nl: [-20, -32] })], d: [0.5, 0.5] },
+    sled: { n: 'Empuje de trineo', p: [A({ t: 55, nl: [70, -10], fl: [-35, -62], na: [75, 85], fa: [75, 85] }), A({ t: 55, fl: [70, -10], nl: [-35, -62], na: [75, 85], fa: [75, 85] })], d: [0.5, 0.5] },
+    row_erg: { n: 'Remo (máquina)', p: [S({ t: 28, hipY: 82, x: 42, nl: [150, 40], fl: [152, 42], na: [90, 90], fa: [92, 92] }), S({ t: -28, hipY: 82, x: 42, nl: [92, 92], fl: [94, 94], na: [-40, 80], fa: [-38, 82] })], d: [0.6, 1] },
+    bike: { n: 'Bicicleta', p: [S({ t: 30, hipY: 58, x: 46, nl: [80, 10], fl: [30, -15], na: [60, 60], fa: [62, 62] }), S({ t: 30, hipY: 58, x: 46, fl: [80, 10], nl: [30, -15], na: [60, 60], fa: [62, 62] })], d: [0.35, 0.35] },
+    ski: { n: 'SkiErg', p: [A(over, { t: -4 }), A(HG, { t: 58, na: [-25, -25], fa: [-23, -23] })], d: [0.6, 0.6] },
+    ropes: { n: 'Cuerdas de batalla', p: [A({ t: 18, nl: [45, -25], fl: [47, -23], na: [70, 85], fa: [25, 45] }), A({ t: 18, nl: [45, -25], fl: [47, -23], na: [25, 45], fa: [70, 85] })], d: [0.22, 0.22] },
+    slam: { n: 'Ball slam', eq: 'ball', p: [A(over, { lift: 2 }), A(SQ, { t: 55, na: [55, 55], fa: [57, 57] })], d: [0.6, 0.35] },
+    chest_pass: { n: 'Pase de pecho', eq: 'ball', p: [A({ na: [-35, 95], fa: [-33, 97] }), A({ t: 8, na: [85, 90], fa: [87, 92] })], d: [0.6, 0.4] },
+    windmill: { n: 'Windmill', front: true, p: [A({ na: [178, 178], fa: [4, 4], nl: [16, 16], fl: [16, 16] }), A({ t: 55, na: [178, 178], fa: [-50, -50], nl: [16, 16], fl: [16, 16] })], d: [1, 1] },
+    chop: { n: 'Leñador', front: true, p: [A({ t: -8, na: [140, 140], fa: [-140, -140], nl: [14, 14], fl: [14, 14] }), A({ t: 14, na: [-40, -40], fa: [40, 40], nl: [40, -10], fl: [30, 0] })], d: [0.7, 0.6] },
+    hang: { n: 'Colgado en barra', eq: 'bar', p: [S({ nl: [5, -5], fl: [8, -3], na: [178, 180], fa: [178, 180], anchor: 1 }), S({ nl: [8, -2], fl: [10, 0], na: [178, 180], fa: [178, 180], anchor: 1 })], d: [1.2, 1.2] },
+    devil: { n: 'Devil press', eq: 'db', p: [plankUp, S({ t: 65, nl: [80, -35], fl: [82, -33], na: [12, 12], fa: [14, 14] }), A(DOWN, { t: 68, nl: [38, -14], fl: [40, -12] }), A(over)], d: [0.4, 0.35, 0.4, 0.8] }
+  });
+  const CAT = [["x_sentadilla_aire","Sentadilla aire","sentadilla","","Piernas"],["x_sentadilla_con_pausa","Sentadilla con pausa","sentadilla","","Piernas"],["x_sentadilla_tempo","Sentadilla tempo","sentadilla","","Piernas"],["x_sentadilla_a_caja","Sentadilla a caja","sentadilla","","Piernas"],["x_sentadilla_goblet_con_kettlebell","Sentadilla goblet con kettlebell","sq_front","kb","Piernas"],["x_sentadilla_goblet_con_mancuerna","Sentadilla goblet con mancuerna","sq_front","db","Piernas"],["x_sentadilla_frontal_con_barra","Sentadilla frontal con barra","sq_front","barbell","Piernas"],["x_sentadilla_frontal_con_mancuernas","Sentadilla frontal con mancuernas","sq_front","db","Piernas"],["x_sentadilla_frontal_con_kettlebells","Sentadilla frontal con kettlebells","sq_front","kb","Piernas"],["x_back_squat_con_barra","Back squat con barra","sq_front","barbell","Piernas"],["x_sentadilla_overhead_con_barra","Sentadilla overhead con barra","sq_over","barbell","Piernas"],["x_sentadilla_overhead_con_mancuerna","Sentadilla overhead con mancuerna","sq_over","db","Piernas"],["x_sentadilla_overhead_con_disco","Sentadilla overhead con disco","sq_over","barbell","Piernas"],["x_sentadilla_overhead_con_pvc","Sentadilla overhead con PVC","sq_over","","Piernas"],["x_sentadilla_con_balon_medicinal","Sentadilla con balón medicinal","sq_front","ball","Piernas"],["x_sentadilla_con_sandbag","Sentadilla con sandbag","sq_front","ball","Piernas"],["x_sentadilla_sumo","Sentadilla sumo","sumo","","Piernas"],["x_sentadilla_sumo_con_kettlebell","Sentadilla sumo con kettlebell","sumo","kb","Piernas"],["x_sentadilla_sumo_con_mancuerna","Sentadilla sumo con mancuerna","sumo","db","Piernas"],["x_sentadilla_con_liga","Sentadilla con liga","sumo","","Piernas"],["x_sentadilla_isometrica_en_pared","Sentadilla isométrica en pared","sq_iso","","Piernas"],["x_sentadilla_isometrica_con_mancuernas","Sentadilla isométrica con mancuernas","sq_iso","db","Piernas"],["x_pistol_squat","Pistol squat","pistol","","Piernas"],["x_pistol_squat_a_caja","Pistol squat a caja","pistol","","Piernas"],["x_pistol_squat_con_kettlebell","Pistol squat con kettlebell","pistol","kb","Piernas"],["x_sentadilla_bulgara","Sentadilla búlgara","zancada","","Piernas"],["x_sentadilla_bulgara_con_mancuernas","Sentadilla búlgara con mancuernas","zancada","db","Piernas"],["x_sentadilla_bulgara_con_kettlebell","Sentadilla búlgara con kettlebell","zancada","kb","Piernas"],["x_split_squat","Split squat","zancada","","Piernas"],["x_split_squat_con_barra","Split squat con barra","zancada","barbell","Piernas"],["x_zancada_hacia_atras","Zancada hacia atrás","zancada","","Piernas"],["x_zancada_caminando","Zancada caminando","zancada","","Piernas"],["x_zancada_con_mancuernas","Zancada con mancuernas","zancada","db","Piernas"],["x_zancada_con_kettlebells","Zancada con kettlebells","zancada","kb","Piernas"],["x_zancada_con_barra","Zancada con barra","zancada","barbell","Piernas"],["x_zancada_frontal_con_rack","Zancada frontal con rack","zancada","kb","Piernas"],["x_zancada_overhead_con_disco","Zancada overhead con disco","zancada","barbell","Piernas"],["x_zancada_con_balon_medicinal","Zancada con balón medicinal","zancada","ball","Piernas"],["x_zancada_con_salto","Zancada con salto","lunge_jump","","Piernas"],["x_zancada_alterna_con_salto","Zancada alterna con salto","lunge_jump","","Piernas"],["x_zancada_lateral","Zancada lateral","lunge_lat","","Piernas"],["x_zancada_lateral_con_kettlebell","Zancada lateral con kettlebell","lunge_lat","kb","Piernas"],["x_zancada_lateral_con_mancuerna","Zancada lateral con mancuerna","lunge_lat","db","Piernas"],["x_sentadilla_cosaca","Sentadilla cosaca","lunge_lat","","Piernas"],["x_sentadilla_cosaca_con_kettlebell","Sentadilla cosaca con kettlebell","lunge_lat","kb","Piernas"],["x_step_up_al_cajon","Step up al cajón","step_up","","Piernas"],["x_step_up_con_mancuernas","Step up con mancuernas","step_up","db","Piernas"],["x_step_up_con_kettlebell","Step up con kettlebell","step_up","kb","Piernas"],["x_step_up_con_barra","Step up con barra","step_up","barbell","Piernas"],["x_step_up_lateral","Step up lateral","step_up","","Piernas"],["x_elevacion_de_talones","Elevación de talones","calf","","Piernas"],["x_elevacion_de_talones_con_mancuernas","Elevación de talones con mancuernas","calf","db","Piernas"],["x_elevacion_de_talones_con_barra","Elevación de talones con barra","calf","barbell","Piernas"],["x_elevacion_de_talones_a_una_pierna","Elevación de talones a una pierna","calf","","Piernas"],["x_thruster_con_mancuernas","Thruster con mancuernas","thruster","db","Piernas"],["x_thruster_con_kettlebells","Thruster con kettlebells","thruster","kb","Piernas"],["x_thruster_con_balon","Thruster con balón","thruster","ball","Piernas"],["x_peso_muerto_con_barra","Peso muerto con barra","peso_muerto","barbell","Cadera y glúteo"],["x_peso_muerto_con_mancuernas","Peso muerto con mancuernas","peso_muerto","db","Cadera y glúteo"],["x_peso_muerto_con_kettlebell","Peso muerto con kettlebell","peso_muerto","kb","Cadera y glúteo"],["x_peso_muerto_sumo","Peso muerto sumo","peso_muerto","barbell","Cadera y glúteo"],["x_peso_muerto_sumo_con_kettlebell","Peso muerto sumo con kettlebell","peso_muerto","kb","Cadera y glúteo"],["x_peso_muerto_rumano","Peso muerto rumano","rdl","barbell","Cadera y glúteo"],["x_peso_muerto_rumano_con_mancuernas","Peso muerto rumano con mancuernas","rdl","db","Cadera y glúteo"],["x_peso_muerto_rumano_con_kettlebells","Peso muerto rumano con kettlebells","rdl","kb","Cadera y glúteo"],["x_peso_muerto_a_una_pierna","Peso muerto a una pierna","sl_dl","","Cadera y glúteo"],["x_peso_muerto_a_una_pierna_con_mancuerna","Peso muerto a una pierna con mancuerna","sl_dl","db","Cadera y glúteo"],["x_peso_muerto_a_una_pierna_con_kettlebell","Peso muerto a una pierna con kettlebell","sl_dl","kb","Cadera y glúteo"],["x_buenos_dias","Buenos días","gm","","Cadera y glúteo"],["x_buenos_dias_con_barra","Buenos días con barra","gm","barbell","Cadera y glúteo"],["x_buenos_dias_con_liga","Buenos días con liga","gm","","Cadera y glúteo"],["x_puente_de_gluteo_con_barra","Puente de glúteo con barra","puente","barbell","Cadera y glúteo"],["x_puente_de_gluteo_con_mancuerna","Puente de glúteo con mancuerna","puente","db","Cadera y glúteo"],["x_puente_de_gluteo_a_una_pierna","Puente de glúteo a una pierna","puente","","Cadera y glúteo"],["x_hip_thrust","Hip thrust","puente","","Cadera y glúteo"],["x_hip_thrust_con_barra","Hip thrust con barra","puente","barbell","Cadera y glúteo"],["x_hip_thrust_con_disco","Hip thrust con disco","puente","barbell","Cadera y glúteo"],["x_patada_de_gluteo","Patada de glúteo","kickback","","Cadera y glúteo"],["x_patada_de_gluteo_con_liga","Patada de glúteo con liga","kickback","","Cadera y glúteo"],["x_donkey_kick","Donkey kick","kickback","","Cadera y glúteo"],["x_fire_hydrant","Fire hydrant","kickback","","Cadera y glúteo"],["x_patada_de_gluteo_con_tobillera","Patada de glúteo con tobillera","kickback","","Cadera y glúteo"],["x_swing_ruso_con_kettlebell","Swing ruso con kettlebell","swing","kb","Cadera y glúteo"],["x_swing_americano_con_kettlebell","Swing americano con kettlebell","snatch","kb","Cadera y glúteo"],["x_swing_a_una_mano","Swing a una mano","swing","kb","Cadera y glúteo"],["x_swing_con_mancuerna","Swing con mancuerna","swing","db","Cadera y glúteo"],["x_swing_alterno_con_kettlebell","Swing alterno con kettlebell","swing","kb","Cadera y glúteo"],["x_swing_con_kettlebell_doble","Swing con kettlebell doble","swing","kb","Cadera y glúteo"],["x_lagartija_estricta","Lagartija estricta","lagartija","","Empuje"],["x_lagartija_con_rodillas","Lagartija con rodillas","lagartija","","Empuje"],["x_lagartija_diamante","Lagartija diamante","lagartija","","Empuje"],["x_lagartija_abierta","Lagartija abierta","lagartija","","Empuje"],["x_lagartija_declinada","Lagartija declinada","lagartija","","Empuje"],["x_lagartija_inclinada","Lagartija inclinada","lagartija","","Empuje"],["x_lagartija_con_aplauso","Lagartija con aplauso","lagartija","","Empuje"],["x_lagartija_hand_release","Lagartija hand release","lagartija","","Empuje"],["x_lagartija_con_pausa","Lagartija con pausa","lagartija","","Empuje"],["x_lagartija_spiderman","Lagartija spiderman","lagartija","","Empuje"],["x_lagartija_arquero","Lagartija arquero","lagartija","","Empuje"],["x_lagartija_con_mancuernas","Lagartija con mancuernas","lagartija","db","Empuje"],["x_lagartija_pike","Lagartija pike","pike","","Empuje"],["x_lagartija_pike_con_pies_en_cajon","Lagartija pike con pies en cajón","pike","","Empuje"],["x_parada_de_manos_con_flexion","Parada de manos con flexión","hspu","","Empuje"],["x_parada_de_manos_estricta","Parada de manos estricta","hspu","","Empuje"],["x_parada_de_manos_kipping","Parada de manos kipping","hspu","","Empuje"],["x_parada_de_manos_hold","Parada de manos (hold)","hspu","","Empuje"],["x_fondos_en_paralelas","Fondos en paralelas","dips","","Empuje"],["x_fondos_en_banco","Fondos en banco","dips","","Empuje"],["x_fondos_en_anillas","Fondos en anillas","dips","","Empuje"],["x_press_de_hombro_con_mancuernas","Press de hombro con mancuernas","press","db","Empuje"],["x_press_de_hombro_con_barra","Press de hombro con barra","press","barbell","Empuje"],["x_press_de_hombro_con_kettlebell","Press de hombro con kettlebell","press","kb","Empuje"],["x_press_estricto","Press estricto","press","barbell","Empuje"],["x_press_arnold","Press Arnold","press","db","Empuje"],["x_press_a_una_mano_con_kettlebell","Press a una mano con kettlebell","press","kb","Empuje"],["x_press_de_hombro_sentado","Press de hombro sentado","press","db","Empuje"],["x_push_press_con_barra","Push press con barra","push_press","barbell","Empuje"],["x_push_press_con_mancuernas","Push press con mancuernas","push_press","db","Empuje"],["x_push_press_con_kettlebells","Push press con kettlebells","push_press","kb","Empuje"],["x_push_jerk","Push jerk","jerk","barbell","Empuje"],["x_split_jerk","Split jerk","jerk","barbell","Empuje"],["x_jerk_con_mancuernas","Jerk con mancuernas","jerk","db","Empuje"],["x_press_de_pecho_con_barra","Press de pecho con barra","bench","barbell","Empuje"],["x_press_de_pecho_con_mancuernas","Press de pecho con mancuernas","bench","db","Empuje"],["x_press_de_piso_con_mancuernas","Press de piso con mancuernas","bench","db","Empuje"],["x_press_de_piso_con_kettlebell","Press de piso con kettlebell","bench","kb","Empuje"],["x_press_de_pecho_inclinado","Press de pecho inclinado","bench","db","Empuje"],["x_aperturas_con_mancuernas","Aperturas con mancuernas","bench","db","Empuje"],["x_pullover_con_mancuerna","Pullover con mancuerna","pullover","db","Empuje"],["x_pullover_con_kettlebell","Pullover con kettlebell","pullover","kb","Empuje"],["x_extension_de_triceps_con_mancuerna","Extensión de tríceps con mancuerna","tri","db","Empuje"],["x_extension_de_triceps_con_kettlebell","Extensión de tríceps con kettlebell","tri","kb","Empuje"],["x_extension_de_triceps_con_liga","Extensión de tríceps con liga","tri","","Empuje"],["x_elevacion_lateral","Elevación lateral","lat_raise","db","Empuje"],["x_elevacion_lateral_con_liga","Elevación lateral con liga","lat_raise","","Empuje"],["x_elevacion_frontal_con_mancuernas","Elevación frontal con mancuernas","front_raise","db","Empuje"],["x_elevacion_frontal_con_disco","Elevación frontal con disco","front_raise","barbell","Empuje"],["x_elevacion_frontal_con_kettlebell","Elevación frontal con kettlebell","front_raise","kb","Empuje"],["x_pase_de_pecho_con_balon","Pase de pecho con balón","chest_pass","ball","Empuje"],["x_lanzamiento_de_balon_a_pared","Lanzamiento de balón a pared","chest_pass","ball","Empuje"],["x_dominada_estricta","Dominada estricta","dominada","bar","Jalón"],["x_dominada_kipping","Dominada kipping","dominada","bar","Jalón"],["x_dominada_butterfly","Dominada butterfly","dominada","bar","Jalón"],["x_dominada_supina","Dominada supina","dominada","bar","Jalón"],["x_dominada_con_liga","Dominada con liga","dominada","bar","Jalón"],["x_dominada_pecho_a_barra","Dominada pecho a barra","dominada","bar","Jalón"],["x_dominada_negativa","Dominada negativa","dominada","bar","Jalón"],["x_dominada_con_salto","Dominada con salto","dominada","bar","Jalón"],["x_dominada_con_peso","Dominada con peso","dominada","bar","Jalón"],["x_muscle_up_en_barra","Muscle up en barra","dominada","bar","Jalón"],["x_muscle_up_en_anillas","Muscle up en anillas","dominada","bar","Jalón"],["x_colgado_en_barra","Colgado en barra","hang","bar","Jalón"],["x_colgado_activo","Colgado activo","hang","bar","Jalón"],["x_remo_invertido","Remo invertido","ring_row","","Jalón"],["x_remo_en_anillas","Remo en anillas","ring_row","","Jalón"],["x_remo_en_trx","Remo en TRX","ring_row","","Jalón"],["x_remo_con_kettlebell","Remo con kettlebell","remo","kb","Jalón"],["x_remo_inclinado_con_barra","Remo inclinado con barra","row2","barbell","Jalón"],["x_remo_inclinado_con_mancuernas","Remo inclinado con mancuernas","row2","db","Jalón"],["x_remo_inclinado_con_kettlebells","Remo inclinado con kettlebells","row2","kb","Jalón"],["x_remo_renegado","Remo renegado","shoulder_tap","db","Jalón"],["x_remo_con_liga","Remo con liga","row2","","Jalón"],["x_remo_pendlay","Remo Pendlay","row2","barbell","Jalón"],["x_remo_al_menton_con_barra","Remo al mentón con barra","up_row","barbell","Jalón"],["x_remo_al_menton_con_kettlebell","Remo al mentón con kettlebell","up_row","kb","Jalón"],["x_remo_al_menton_con_mancuernas","Remo al mentón con mancuernas","up_row","db","Jalón"],["x_curl_de_biceps_con_mancuernas","Curl de bíceps con mancuernas","curl","db","Jalón"],["x_curl_de_biceps_con_barra","Curl de bíceps con barra","curl","barbell","Jalón"],["x_curl_martillo","Curl martillo","curl","db","Jalón"],["x_curl_con_kettlebell","Curl con kettlebell","curl","kb","Jalón"],["x_curl_con_liga","Curl con liga","curl","","Jalón"],["x_face_pull_con_liga","Face pull con liga","up_row","","Jalón"],["x_subida_de_cuerda","Subida de cuerda","dominada","bar","Jalón"],["x_clean_con_barra","Clean con barra","clean","barbell","Olímpicos"],["x_power_clean","Power clean","clean","barbell","Olímpicos"],["x_hang_power_clean","Hang power clean","clean","barbell","Olímpicos"],["x_squat_clean","Squat clean","clean","barbell","Olímpicos"],["x_hang_squat_clean","Hang squat clean","clean","barbell","Olímpicos"],["x_clean_con_mancuernas","Clean con mancuernas","clean","db","Olímpicos"],["x_clean_con_mancuerna_a_una_mano","Clean con mancuerna a una mano","clean","db","Olímpicos"],["x_clean_con_kettlebell","Clean con kettlebell","clean","kb","Olímpicos"],["x_clean_doble_con_kettlebells","Clean doble con kettlebells","clean","kb","Olímpicos"],["x_clean_con_sandbag","Clean con sandbag","clean","ball","Olímpicos"],["x_clean_con_balon_medicinal","Clean con balón medicinal","clean","ball","Olímpicos"],["x_clean_and_jerk","Clean and jerk","jerk","barbell","Olímpicos"],["x_clean_and_press_con_mancuernas","Clean and press con mancuernas","push_press","db","Olímpicos"],["x_cluster","Cluster","thruster","barbell","Olímpicos"],["x_snatch_con_barra","Snatch con barra","snatch","barbell","Olímpicos"],["x_power_snatch","Power snatch","snatch","barbell","Olímpicos"],["x_hang_power_snatch","Hang power snatch","snatch","barbell","Olímpicos"],["x_squat_snatch","Squat snatch","snatch","barbell","Olímpicos"],["x_snatch_con_mancuerna","Snatch con mancuerna","snatch","db","Olímpicos"],["x_snatch_con_mancuerna_alterno","Snatch con mancuerna alterno","snatch","db","Olímpicos"],["x_snatch_con_kettlebell","Snatch con kettlebell","snatch","kb","Olímpicos"],["x_snatch_con_kettlebell_alterno","Snatch con kettlebell alterno","snatch","kb","Olímpicos"],["x_overhead_squat","Overhead squat","sq_over","barbell","Olímpicos"],["x_snatch_balance","Snatch balance","sq_over","barbell","Olímpicos"],["x_devil_press","Devil press","devil","db","Olímpicos"],["x_devil_press_con_kettlebells","Devil press con kettlebells","devil","kb","Olímpicos"],["x_man_maker","Man maker","devil","db","Olímpicos"],["x_ground_to_overhead_con_disco","Ground to overhead con disco","snatch","barbell","Olímpicos"],["x_ground_to_overhead_con_mancuerna","Ground to overhead con mancuerna","snatch","db","Olímpicos"],["x_shoulder_to_overhead","Shoulder to overhead","push_press","barbell","Olímpicos"],["x_shoulder_to_overhead_con_mancuernas","Shoulder to overhead con mancuernas","push_press","db","Olímpicos"],["x_thruster_con_barra","Thruster con barra","thruster","barbell","Olímpicos"],["x_medicine_ball_clean","Medicine ball clean","clean","ball","Olímpicos"],["x_abdominal_completo","Abdominal completo","abdominal","","Core"],["x_sit_up_con_balon","Sit up con balón","abdominal","ball","Core"],["x_sit_up_ghd","Sit up GHD","abdominal","","Core"],["x_sit_up_con_disco","Sit up con disco","abdominal","barbell","Core"],["x_crunch","Crunch","crunch","","Core"],["x_crunch_con_mancuerna","Crunch con mancuerna","crunch","db","Core"],["x_crunch_bicicleta","Crunch bicicleta","crunch","","Core"],["x_crunch_inverso","Crunch inverso","leg_raise","","Core"],["x_v_up","V-up","v_up","","Core"],["x_v_up_alterno","V-up alterno","v_up","","Core"],["x_tuck_up","Tuck up","v_up","","Core"],["x_elevacion_de_piernas","Elevación de piernas","leg_raise","","Core"],["x_elevacion_de_piernas_con_balon","Elevación de piernas con balón","leg_raise","","Core"],["x_flutter_kicks","Flutter kicks","flutter","","Core"],["x_tijeras","Tijeras","flutter","","Core"],["x_hollow_hold","Hollow hold","hollow","","Core"],["x_hollow_rock","Hollow rock","hollow","","Core"],["x_russian_twist","Russian twist","twist","","Core"],["x_russian_twist_con_balon","Russian twist con balón","twist","ball","Core"],["x_russian_twist_con_mancuerna","Russian twist con mancuerna","twist","db","Core"],["x_russian_twist_con_disco","Russian twist con disco","twist","barbell","Core"],["x_dead_bug","Dead bug","dead_bug","","Core"],["x_superman","Superman","superman","","Core"],["x_superman_hold","Superman hold","superman","","Core"],["x_bird_dog","Bird dog","bird_dog","","Core"],["x_plancha_alta","Plancha alta","lagartija","","Core"],["x_plancha_con_toque_de_hombro","Plancha con toque de hombro","shoulder_tap","","Core"],["x_plancha_lateral","Plancha lateral","plancha","","Core"],["x_plancha_con_elevacion_de_pierna","Plancha con elevación de pierna","plancha","","Core"],["x_plank_jack","Plank jack","plank_jack","","Core"],["x_plancha_a_lagartija","Plancha a lagartija","lagartija","","Core"],["x_mountain_climber_cruzado","Mountain climber cruzado","mountain_climber","","Core"],["x_mountain_climber_lento","Mountain climber lento","mountain_climber","","Core"],["x_toes_to_bar","Toes to bar","t2b","","Core"],["x_rodillas_al_pecho_colgado","Rodillas al pecho colgado","k2e","","Core"],["x_knees_to_elbow","Knees to elbow","k2e","","Core"],["x_elevacion_de_piernas_colgado","Elevación de piernas colgado","t2b","","Core"],["x_l_sit_colgado","L-sit colgado","k2e","","Core"],["x_windmill_con_kettlebell","Windmill con kettlebell","windmill","kb","Core"],["x_windmill_con_mancuerna","Windmill con mancuerna","windmill","db","Core"],["x_lenador_con_balon","Leñador con balón","chop","ball","Core"],["x_lenador_con_mancuerna","Leñador con mancuerna","chop","db","Core"],["x_lenador_con_liga","Leñador con liga","chop","","Core"],["x_ab_wheel","Ab wheel","inchworm","","Core"],["x_caminata_de_cangrejo","Caminata de cangrejo","crab","","Core"],["x_pallof_press_con_liga","Pallof press con liga","chest_pass","","Core"],["x_sentadilla_con_salto_y_balon","Sentadilla con salto y balón","salto_sentadilla","ball","Pliometría"],["x_sentadilla_sumo_con_salto","Sentadilla sumo con salto","salto_sentadilla","","Pliometría"],["x_box_jump_over","Box jump over","salto_cajon","box","Pliometría"],["x_box_step_over","Box step over","step_up","","Pliometría"],["x_salto_al_cajon_lateral","Salto al cajón lateral","salto_cajon","box","Pliometría"],["x_salto_largo","Salto largo","broad","","Pliometría"],["x_salto_largo_con_burpee","Salto largo con burpee","broad","","Pliometría"],["x_salto_con_rodillas_al_pecho","Salto con rodillas al pecho","tuck","","Pliometría"],["x_saltos_estrella","Saltos estrella","jumping_jack","","Pliometría"],["x_seal_jacks","Seal jacks","jumping_jack","","Pliometría"],["x_patinador","Patinador","lunge_jump","","Pliometría"],["x_saltos_laterales","Saltos laterales","tuck","","Pliometría"],["x_saltos_a_una_pierna","Saltos a una pierna","tuck","","Pliometría"],["x_saltos_de_tijera","Saltos de tijera","lunge_jump","","Pliometría"],["x_burpee_con_salto_al_cajon","Burpee con salto al cajón","burpee","","Pliometría"],["x_burpee_box_jump_over","Burpee box jump over","burpee","","Pliometría"],["x_burpee_sobre_barra","Burpee sobre barra","burpee","","Pliometría"],["x_burpee_lateral_sobre_barra","Burpee lateral sobre barra","burpee","","Pliometría"],["x_burpee_a_la_barra","Burpee a la barra","burpee","","Pliometría"],["x_burpee_con_lagartija","Burpee con lagartija","burpee","","Pliometría"],["x_burpee_sin_salto","Burpee sin salto","burpee","","Pliometría"],["x_burpee_con_salto_largo","Burpee con salto largo","burpee","","Pliometría"],["x_burpee_con_mancuernas","Burpee con mancuernas","burpee","","Pliometría"],["x_burpee_con_balon","Burpee con balón","burpee","","Pliometría"],["x_sprawl","Sprawl","burpee","","Pliometría"],["x_medio_burpee","Medio burpee","burpee","","Pliometría"],["x_ball_slam","Ball slam","slam","ball","Pliometría"],["x_ball_slam_con_sandbag","Ball slam con sandbag","slam","ball","Pliometría"],["x_wall_ball_con_salto","Wall ball con salto","wall_ball","ball","Pliometría"],["x_lanzamiento_overhead_de_balon","Lanzamiento overhead de balón","slam","ball","Pliometría"],["x_double_unders","Double unders","cuerda","rope","Cardio y máquinas"],["x_single_unders","Single unders","cuerda","rope","Cardio y máquinas"],["x_cuerda_cruzada","Cuerda cruzada","cuerda","rope","Cardio y máquinas"],["x_cuerda_a_un_pie","Cuerda a un pie","cuerda","rope","Cardio y máquinas"],["x_correr","Correr","run","","Cardio y máquinas"],["x_sprint","Sprint","run","","Cardio y máquinas"],["x_trote_ligero","Trote ligero","run","","Cardio y máquinas"],["x_correr_en_caminadora","Correr en caminadora","run","","Cardio y máquinas"],["x_shuttle_run","Shuttle run","run","","Cardio y máquinas"],["x_carrera_con_balon_medicinal","Carrera con balón medicinal","run","ball","Cardio y máquinas"],["x_talones_a_gluteos","Talones a glúteos","butt_kick","","Cardio y máquinas"],["x_skipping","Skipping","rodillas","","Cardio y máquinas"],["x_remo_maquina","Remo (máquina)","row_erg","","Cardio y máquinas"],["x_remo_sprint","Remo sprint","row_erg","","Cardio y máquinas"],["x_bicicleta_de_aire","Bicicleta de aire","bike","","Cardio y máquinas"],["x_bicicleta_estatica","Bicicleta estática","bike","","Cardio y máquinas"],["x_assault_bike","Assault bike","bike","","Cardio y máquinas"],["x_skierg","SkiErg","ski","","Cardio y máquinas"],["x_skierg_sprint","SkiErg sprint","ski","","Cardio y máquinas"],["x_cuerdas_de_batalla","Cuerdas de batalla","ropes","","Cardio y máquinas"],["x_cuerdas_de_batalla_alternas","Cuerdas de batalla alternas","ropes","","Cardio y máquinas"],["x_cuerdas_de_batalla_dobles","Cuerdas de batalla dobles","ropes","","Cardio y máquinas"],["x_cuerdas_de_batalla_con_sentadilla","Cuerdas de batalla con sentadilla","ropes","","Cardio y máquinas"],["x_empuje_de_trineo","Empuje de trineo","sled","","Cardio y máquinas"],["x_arrastre_de_trineo","Arrastre de trineo","sled","","Cardio y máquinas"],["x_empuje_de_prowler","Empuje de prowler","sled","","Cardio y máquinas"],["x_bear_crawl","Bear crawl","bear","","Cardio y máquinas"],["x_bear_crawl_hacia_atras","Bear crawl hacia atrás","bear","","Cardio y máquinas"],["x_inchworm","Inchworm","inchworm","","Cardio y máquinas"],["x_shadow_boxing","Shadow boxing","ropes","","Cardio y máquinas"],["x_caminata_del_granjero_con_mancuernas","Caminata del granjero con mancuernas","carry","db","Carga y caminatas"],["x_caminata_del_granjero_con_kettlebells","Caminata del granjero con kettlebells","carry","kb","Carga y caminatas"],["x_caminata_del_granjero_a_una_mano","Caminata del granjero a una mano","carry","kb","Carga y caminatas"],["x_caminata_overhead_con_mancuerna","Caminata overhead con mancuerna","carry_over","db","Carga y caminatas"],["x_caminata_overhead_con_kettlebell","Caminata overhead con kettlebell","carry_over","kb","Carga y caminatas"],["x_caminata_overhead_con_disco","Caminata overhead con disco","carry_over","barbell","Carga y caminatas"],["x_caminata_en_rack_con_kettlebells","Caminata en rack con kettlebells","carry","kb","Carga y caminatas"],["x_caminata_con_sandbag","Caminata con sandbag","carry","ball","Carga y caminatas"],["x_caminata_con_balon_al_pecho","Caminata con balón al pecho","carry","ball","Carga y caminatas"],["x_caminata_zancada_overhead","Caminata zancada overhead","zancada","barbell","Carga y caminatas"],["x_caminata_en_manos","Caminata en manos","inchworm","","Carga y caminatas"],["x_wall_walk","Wall walk","hspu","","Carga y caminatas"],["x_sentadilla_profunda_con_apertura","Sentadilla profunda con apertura","sentadilla","","Movilidad y calentamiento"],["x_zancada_con_giro","Zancada con giro","zancada","","Movilidad y calentamiento"],["x_gusano_con_lagartija","Gusano con lagartija","inchworm","","Movilidad y calentamiento"],["x_gato_camello","Gato-camello","bird_dog","","Movilidad y calentamiento"],["x_movilidad_de_cadera","Movilidad de cadera","lunge_lat","","Movilidad y calentamiento"],["x_rotacion_de_brazos","Rotación de brazos","lat_raise","","Movilidad y calentamiento"],["x_good_morning_sin_peso","Good morning sin peso","gm","","Movilidad y calentamiento"],["x_patada_al_frente","Patada al frente","rodillas","","Movilidad y calentamiento"],["x_balanceo_de_piernas","Balanceo de piernas","kickback","","Movilidad y calentamiento"],["x_plancha_a_perro_abajo","Plancha a perro abajo","pike","","Movilidad y calentamiento"],["x_saludo_al_sol","Saludo al sol","inchworm","","Movilidad y calentamiento"]];
+  CAT.forEach(([id, n, a, e, c]) => { const b = EX[a]; EX[id] = Object.assign({}, b, { n, eq: e || (b.eq === 'box' ? undefined : b.eq), cat: c }); });
+  const OLDCAT = {"sentadilla": "Piernas", "salto_sentadilla": "Pliometría", "lagartija": "Empuje", "plancha": "Core", "burpee": "Pliometría", "jumping_jack": "Pliometría", "zancada": "Piernas", "mountain_climber": "Cardio y máquinas", "peso_muerto": "Cadera y glúteo", "swing": "Cadera y glúteo", "press": "Empuje", "thruster": "Olímpicos", "remo": "Jalón", "abdominal": "Core", "salto_cajon": "Pliometría", "dominada": "Jalón", "wall_ball": "Pliometría", "cuerda": "Cardio y máquinas", "puente": "Cadera y glúteo", "rodillas": "Cardio y máquinas"};
+  for (const k in OLDCAT) EX[k].cat = OLDCAT[k];
+  const CATS = ["Piernas", "Cadera y glúteo", "Empuje", "Jalón", "Olímpicos", "Core", "Pliometría", "Cardio y máquinas", "Carga y caminatas", "Movilidad y calentamiento"];
+  const LIST = Object.keys(OLDCAT).concat(CAT.map(r => r[0]), ['otro']);
+  const R = Math.PI / 180;
+  const sin = a => Math.sin(a * R), cos = a => Math.cos(a * R);
+  const L = { thigh: 14.5, shin: 14.5, up: 11.5, fore: 11.5, torso: 22.5 };
+  function fk(p, front) {
+    const hip = { x: 0, y: 0 };
+    const sh = { x: L.torso * sin(p.t), y: -L.torso * cos(p.t) };
+    const head = { x: sh.x + 7.5 * sin(p.t), y: sh.y - 7.5 * cos(p.t) };
+    const limb = (o, [a, b], l1, l2, m) => { a *= m; b *= m; const k = { x: o.x + l1 * sin(a), y: o.y + l1 * cos(a) }; return [o, k, { x: k.x + l2 * sin(b), y: k.y + l2 * cos(b) }]; };
+    const off = front ? 4 : 0;
+    const hn = { x: hip.x + off, y: hip.y }, hf = { x: hip.x - off, y: hip.y };
+    const sn = { x: sh.x + off + (front ? 3 : 0), y: sh.y }, sf = { x: sh.x - off - (front ? 3 : 0), y: sh.y };
+    return { hip, sh, head, nl: limb(hn, p.nl, L.thigh, L.shin, 1), fl: limb(hf, p.fl, L.thigh, L.shin, front ? -1 : 1), na: limb(sn, p.na, L.up, L.fore, 1), fa: limb(sf, p.fa, L.up, L.fore, front ? -1 : 1) };
+  }
+  function place(p, ex) {
+    const j = fk(p, ex.front);
+    let dx = 0, dy = 0;
+    if (p.anchor) { dx = 50 - j.na[2].x; dy = 12 - j.na[2].y; }
+    else {
+      if (typeof p.hipY === 'number') dy = p.hipY;
+      else { const g = Math.max(j.nl[2].y, j.fl[2].y, j.na[2].y, j.fa[2].y); dy = 90 - p.lift - g; }
+      dx = typeof p.x === 'number' ? p.x : null;
+    }
+    return { j, dx, dy };
+  }
+  // centrar en x con el contorno de todas las poses
+  for (const k in EX) {
+    const ex = EX[k];
+    if (ex.p.some(p => typeof p.x === 'number' || p.anchor)) { ex.cx = 0; continue; }
+    let mn = 1e9, mx = -1e9;
+    ex.p.forEach(p => { const j = fk(p, ex.front); [j.head, j.sh, ...j.nl, ...j.fl, ...j.na, ...j.fa].forEach(q => { mn = Math.min(mn, q.x); mx = Math.max(mx, q.x); }); });
+    ex.cx = 50 - (mn + mx) / 2;
+  }
+  const ease = e => e < 0.5 ? 2 * e * e : 1 - Math.pow(-2 * e + 2, 2) / 2;
+  function lerp(a, b, e) {
+    const o = {};
+    for (const k in a) {
+      const va = a[k], vb = b[k] ?? va;
+      if (Array.isArray(va)) o[k] = va.map((x, i) => x + (vb[i] - x) * e);
+      else if (typeof va === 'number' && typeof vb === 'number') o[k] = va + (vb - va) * e;
+      else o[k] = e < 0.5 ? va : vb;
+    }
+    for (const k in b) if (!(k in o)) o[k] = b[k];
+    return o;
+  }
+  function poseAt(ex, time) {
+    const tot = ex.d.reduce((a, b) => a + b, 0);
+    let t = time % tot, i = 0;
+    while (t > ex.d[i]) { t -= ex.d[i]; i++; }
+    const a = ex.p[i], b = ex.p[(i + 1) % ex.p.length];
+    return lerp(a, b, ease(t / ex.d[i]));
+  }
+  const NS = 'http://www.w3.org/2000/svg';
+  function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; }
+  function make(id) {
+    const ex = EX[id] || EX.otro;
+    const svg = el('svg', { viewBox: '5 6 90 88', class: 'fig', role: 'img', 'aria-label': ex.n });
+    el('line', { x1: 8, y1: 90.5, x2: 92, y2: 90.5, stroke: 'rgba(255,255,255,.18)', 'stroke-width': 1.2 }, svg);
+    if (ex.eq === 'box') el('rect', { x: 55, y: 76, width: 24, height: 14, rx: 2, fill: 'none', stroke: '#E01B2C', 'stroke-width': 2.2 }, svg);
+    if (ex.eq === 'bar') el('line', { x1: 22, y1: 10, x2: 78, y2: 10, stroke: '#E01B2C', 'stroke-width': 2.6, 'stroke-linecap': 'round' }, svg);
+    const far = ex.front ? '#F3EFEA' : 'rgba(243,239,234,.45)';
+    const mk = c => el('polyline', { fill: 'none', stroke: c, 'stroke-width': 3.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg);
+    const rope = ex.eq === 'rope' ? el('path', { fill: 'none', stroke: '#E01B2C', 'stroke-width': 1.6 }, svg) : null;
+    const parts = { fl: mk(far), fa: mk(far), torso: mk('#F3EFEA'), nl: mk('#F3EFEA'), na: mk('#F3EFEA') };
+    const head = el('circle', { r: 4.8, fill: '#F3EFEA' }, svg);
+    let eq = null;
+    if (ex.eq === 'barbell') eq = el('circle', { r: 6.5, fill: 'none', stroke: '#E01B2C', 'stroke-width': 2.6 }, svg);
+    if (ex.eq === 'kb') eq = el('circle', { r: 4.5, fill: '#E01B2C' }, svg);
+    if (ex.eq === 'db') eq = el('rect', { width: 9, height: 4.4, rx: 1.4, fill: '#E01B2C' }, svg);
+    if (ex.eq === 'ball') eq = el('circle', { r: 6, fill: '#E01B2C' }, svg);
+    const phase = Math.random() * 2;
+    function draw(time) {
+      const p = poseAt(ex, time + phase);
+      const { j, dx, dy } = place(p, ex);
+      const ox = dx === null ? ex.cx : dx;
+      const P = q => (q.x + ox).toFixed(2) + ',' + (q.y + dy).toFixed(2);
+      parts.nl.setAttribute('points', j.nl.map(P).join(' '));
+      parts.fl.setAttribute('points', j.fl.map(P).join(' '));
+      parts.na.setAttribute('points', j.na.map(P).join(' '));
+      parts.fa.setAttribute('points', j.fa.map(P).join(' '));
+      parts.torso.setAttribute('points', P(j.hip) + ' ' + P(j.sh));
+      head.setAttribute('cx', (j.head.x + ox).toFixed(2)); head.setAttribute('cy', (j.head.y + dy).toFixed(2));
+      const h = { x: j.na[2].x + ox, y: j.na[2].y + dy };
+      const hf = { x: j.fa[2].x + ox, y: j.fa[2].y + dy };
+      if (eq) {
+        if (ex.eq === 'kb') { eq.setAttribute('cx', h.x); eq.setAttribute('cy', h.y + 4.5); }
+        else if (ex.eq === 'db') { eq.setAttribute('x', h.x - 4.5); eq.setAttribute('y', h.y - 2.2); }
+        else if (ex.eq === 'ball') { eq.setAttribute('cx', (h.x + hf.x) / 2); eq.setAttribute('cy', (h.y + hf.y) / 2 - 6 - p.ballUp); }
+        else { eq.setAttribute('cx', h.x); eq.setAttribute('cy', h.y); }
+      }
+      if (rope) {
+        const footY = Math.max(j.nl[2].y, j.fl[2].y) + dy;
+        const hx = j.hip.x + ox;
+        const cy = p.rope < 0.5 ? footY + 5 : (j.head.y + dy) - 12;
+        rope.setAttribute('d', 'M' + h.x + ' ' + h.y + ' Q ' + (h.x + 20) + ' ' + cy + ' ' + hx + ' ' + cy + ' Q ' + (hx - 20) + ' ' + cy + ' ' + hf.x + ' ' + hf.y);
+      }
+    }
+    draw(0);
+    return { svg, draw, name: ex.n };
+  }
+  const list = LIST.map(k => ({ id: k, n: EX[k].n, c: EX[k].cat || 'Otro' }));
+  return { make, list, cats: CATS, name: id => (EX[id] || EX.otro).n };
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Caveat:wght@600;700&family=Inter:wght@400;600;700;800&family=Oswald:wght@500;600&display=swap">
+<style>
+:root{--ink:#0E0D10;--ink2:#17151A;--card:#1F1C22;--line:#34303A;--paper:#F3EFEA;--soft:#B9B2AD;--red:#E01B2C;--redtxt:#F2434F;--green:#2BB673}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--ink);color:var(--paper);font-family:Inter,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.cond{font-family:Oswald,'Arial Narrow',Impact,sans-serif;text-transform:uppercase}
+button{font:inherit;cursor:pointer;border:0}
+.hide{display:none!important}
+
+/* ---------- chooser ---------- */
+#chooser{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;padding:40px 24px;text-align:center}
+#chooser img{width:200px}
+#chooser p{color:var(--soft);font-size:17px;max-width:420px;line-height:1.5}
+.choices{display:flex;gap:20px;flex-wrap:wrap;justify-content:center}
+.choice{width:260px;padding:32px 24px;border-radius:20px;background:var(--card);color:var(--paper);border-top:5px solid var(--red);text-align:left;display:flex;flex-direction:column;gap:10px}
+.choice b{font-family:Oswald,'Arial Narrow',sans-serif;font-size:30px;text-transform:uppercase;letter-spacing:1px}
+.choice span{color:var(--soft);font-size:15px;line-height:1.45}
+
+/* ---------- TV ---------- */
+#tv{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--ink);overflow:hidden}
+#tv .stripe{position:absolute;left:0;top:0;bottom:0;width:1.2vw;background:var(--red)}
+#tv.work{background:#2A0A0E}
+#tv.rest{background:#0B1A14}
+#tv.done{background:var(--red)}
+#tv.done .stripe{background:var(--ink)}
+.tv-top{display:flex;justify-content:space-between;align-items:center;padding:3.5vh 5vw 0 6vw}
+.tv-top img{height:6vh}
+.tv-clock{font-size:4.2vh;color:var(--soft);font-weight:600;letter-spacing:.1em}
+.tv-main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5vh;padding:0 6vw}
+.tv-kicker{font-size:4.6vh;letter-spacing:.35em;color:var(--redtxt);font-weight:700}
+#tv.done .tv-kicker,#tv.rest .tv-kicker{color:var(--paper)}
+.tv-big{font-size:38vh;line-height:.95;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.tv-sub{font-size:5vh;color:var(--soft);letter-spacing:.12em;font-weight:500}
+#tv.done .tv-sub{color:var(--paper)}
+.tv-bar{width:70vw;height:1.2vh;border-radius:1vh;background:rgba(255,255,255,.12);overflow:hidden;margin-top:2vh}
+.tv-bar i{display:block;height:100%;width:0;background:var(--red);transition:width .25s linear}
+#tv.done .tv-bar i,#tv.work .tv-bar i{background:var(--paper)}
+.tv-idle{display:flex;flex-direction:column;align-items:center;gap:3vh}
+.tv-idle img{height:18vh}
+.tv-idle .hora{font-size:20vh;font-weight:700;line-height:1}
+.tv-idle .lema{font-size:4vh;color:var(--soft);letter-spacing:.3em}
+.tv-aviso{margin:0 5vw 5vh 6vw;padding:3vh 3vw;border-radius:2vh;background:var(--red);display:flex;align-items:center;gap:2.5vw;animation:in .6s ease-out}
+.tv-aviso .tag{font-size:3vh;letter-spacing:.3em;font-weight:700;background:var(--ink);padding:1vh 1.4vw;border-radius:1vh;white-space:nowrap}
+.tv-aviso .txt{font-size:6vh;font-weight:700;line-height:1.1}
+#tv.done .tv-aviso{background:var(--ink)}
+.tv-aviso.solo{flex-direction:column;align-items:flex-start;margin:0 5vw 0 6vw;padding:6vh 4vw}
+.tv-aviso.solo .txt{font-size:11vh}
+@keyframes in{from{opacity:0;transform:translateY(3vh)}to{opacity:1;transform:none}}
+#tvTap{position:fixed;inset:0;background:rgba(14,13,16,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;z-index:5;text-align:center;padding:5vw}
+#tvTap b{font-size:7vh}
+#tvTap span{color:var(--soft);font-size:3vh}
+#tvTap button{margin-top:2vh;background:var(--red);color:var(--paper);font-size:3.5vh;font-weight:800;padding:2.4vh 5vw;border-radius:99px;letter-spacing:.08em}
+.tv-link{position:fixed;right:2vw;bottom:2vh;font-size:2vh;color:rgba(255,255,255,.35);background:none;z-index:4}
+.tv-dot{display:inline-block;width:1.4vh;height:1.4vh;border-radius:50%;background:var(--soft);margin-right:1vw;vertical-align:middle}
+.tv-dot.on{background:var(--green)}
+
+/* ---------- Control ---------- */
+#ctl{max-width:560px;margin:0 auto;padding:20px 18px 60px;display:flex;flex-direction:column;gap:22px}
+.ctl-head{display:flex;align-items:center;justify-content:space-between;padding:8px 2px}
+.ctl-head img{height:30px}
+.status{font-size:13px;color:var(--soft);display:flex;align-items:center;gap:8px;background:var(--card);padding:8px 14px;border-radius:99px}
+.status i{width:9px;height:9px;border-radius:50%;background:var(--soft)}
+.status.on i{background:var(--green)}
+.card{background:var(--card);border-radius:20px;padding:22px 20px;display:flex;flex-direction:column;gap:18px}
+.card h2{font-family:Oswald,'Arial Narrow',sans-serif;font-size:22px;text-transform:uppercase;letter-spacing:1.5px}
+.card h2 small{display:block;font-family:Inter,Arial,sans-serif;text-transform:none;letter-spacing:0;color:var(--soft);font-size:13px;font-weight:400;margin-top:6px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tabs button{background:var(--ink2);color:var(--soft);padding:12px 4px;border-radius:12px;font-weight:700;font-size:14px;letter-spacing:.5px}
+.tabs button.sel{background:var(--red);color:var(--paper)}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px}
+label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--soft);font-weight:600;letter-spacing:.6px;text-transform:uppercase}
+input,textarea{background:var(--ink2);color:var(--paper);border:1px solid var(--line);border-radius:12px;padding:13px 14px;font:inherit;font-size:17px;outline:none}
+input:focus,textarea:focus{border-color:var(--red)}
+textarea{resize:vertical;min-height:84px}
+.hint{font-size:13px;color:var(--soft);line-height:1.45}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{padding:16px;border-radius:14px;font-weight:800;font-size:16px;letter-spacing:.5px;background:var(--ink2);color:var(--paper)}
+.btn.main{background:var(--red)}
+.btn.full{grid-column:1/-1}
+.btn:disabled{opacity:.4}
+.preview{background:var(--ink);border-radius:14px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:4px;border:1px solid var(--line)}
+.preview .k{font-size:12px;letter-spacing:3px;color:var(--redtxt);font-weight:700}
+.preview .b{font-family:Oswald,'Arial Narrow',sans-serif;font-size:58px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.preview .s{font-size:13px;color:var(--soft);letter-spacing:1px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{background:var(--ink2);color:var(--paper);padding:10px 14px;border-radius:99px;font-size:14px;border:1px solid var(--line)}
+.onair{font-size:13px;color:var(--soft)}
+.onair b{color:var(--paper)}
+.switch{background:none;color:var(--soft);font-size:13px;text-decoration:underline;align-self:center;margin-top:8px}
+
+/* rutina en la tele */
+.tv-main.split{flex-direction:row;align-items:stretch;justify-content:stretch;gap:3vw;padding:2vh 5vw 2vh 6vw;min-height:0}
+.tv-left{flex:0 0 36%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh;min-width:0}
+.split .tv-big{font-size:21vh}
+.split .tv-kicker{font-size:3.2vh;letter-spacing:.14em;text-align:center}
+.split .tv-sub{font-size:3vh;text-align:center}
+.split .tv-bar{width:100%}
+.tv-routine{flex:1;display:flex;flex-direction:column;gap:1.6vh;min-width:0;min-height:0}
+.r-title{font-size:4.2vh;letter-spacing:.22em;color:var(--redtxt);font-weight:700}
+.r-list{flex:1;display:flex;flex-direction:column;gap:1.4vh;min-height:0}
+.r-item{flex:1 1 0;max-height:19vh;min-height:0;display:flex;align-items:center;gap:2vw;background:rgba(255,255,255,.05);border-radius:1.6vh;padding:.6vh 2vw .6vh 1vw;border-left:.7vh solid transparent;transition:background .3s,border-color .3s}
+.r-item.now{border-left-color:var(--red);background:rgba(224,27,44,.2)}
+.r-item .fig{height:100%;width:auto;aspect-ratio:1;flex:0 0 auto}
+.r-reps{font-weight:700;color:var(--paper);min-width:2.2em;text-align:right;font-variant-numeric:tabular-nums}
+.r-name{font-weight:500;color:var(--paper);line-height:1.05}
+.tv-main.grid{padding:2vh 5vw 2vh 6vw;justify-content:flex-start;align-items:stretch;gap:2.4vh;min-height:0}
+.tv-main.grid .r-title{font-size:5.4vh;text-align:left}
+.r-grid{flex:1;display:grid;gap:2vh;min-height:0}
+.r-card{background:rgba(255,255,255,.05);border-radius:2vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5vh 1vw;min-height:0;border-top:.6vh solid var(--red)}
+.r-card .fig{flex:1;min-height:0;width:100%}
+.r-card .r-reps{text-align:center;min-width:0}
+.r-card .r-name{text-align:center;color:var(--soft)}
+/* rutina en el control */
+.r-row{display:grid;grid-template-columns:56px 1fr 74px;gap:8px;align-items:center;background:var(--ink2);border-radius:14px;padding:8px}
+.r-row .fig{width:56px;height:56px;background:var(--ink);border-radius:10px}
+.r-row select,.r-row input{padding:10px;font-size:15px;min-width:0;width:100%}
+select{background:var(--ink);color:var(--paper);border:1px solid var(--line);border-radius:10px;font:inherit;font-size:15px;padding:10px}
+.r-row .acts{grid-column:1/-1;display:flex;gap:6px;justify-content:flex-end}
+.r-row .acts button{background:var(--card);color:var(--soft);padding:6px 12px;border-radius:8px;font-size:13px;font-weight:700}
+.r-row .nm{grid-column:2/-1}
+#rItems{display:flex;flex-direction:column;gap:10px}
+.saved{display:flex;flex-wrap:wrap;gap:8px}
+.saved span{display:inline-flex;align-items:center;gap:8px;background:var(--ink2);border:1px solid var(--line);border-radius:99px;padding:8px 8px 8px 14px;font-size:14px}
+.saved span button{background:none;color:var(--soft);font-size:13px;padding:2px 6px}
+.saved span b{font-weight:600;cursor:pointer}
+/* ====== DISEÑO FINO v2 ====== */
+:root{--ink:#08080B;--ink2:#121216;--card:#16161B;--line:rgba(255,255,255,.08);--paper:#F5F3F0;--soft:#A7A4AE;--red:#E3192B;--redtxt:#FF4A57;--navy:#13274F}
+html,body{background:var(--ink)}
+#tv{background:radial-gradient(70vw 70vh at 0% 0%,rgba(227,25,43,.16),transparent 60%),radial-gradient(80vw 80vh at 100% 100%,rgba(30,64,140,.22),transparent 60%),var(--ink)}
+#tv::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.45));z-index:0}
+#tv>*{position:relative;z-index:1}
+#tv .stripe{width:.45vw;background:linear-gradient(180deg,var(--red),rgba(227,25,43,.15))}
+#tv.work{background:radial-gradient(80vw 80vh at 30% 40%,rgba(227,25,43,.38),transparent 65%),#12060A}
+#tv.rest{background:radial-gradient(80vw 80vh at 30% 40%,rgba(30,90,200,.35),transparent 65%),#070B16}
+#tv.done{background:radial-gradient(90vw 90vh at 50% 40%,#F02536,#9C0F1C)}
+.tv-top{padding:4.2vh 5vw 0 6vw}
+.tv-top img{height:4.6vh;opacity:.95}
+.tv-clock{font-family:Oswald,'Arial Narrow',sans-serif;font-size:3.8vh;font-weight:500;color:var(--paper);letter-spacing:.14em;display:flex;align-items:center;gap:1vw;padding:1vh 1.6vw;border-radius:99px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.tv-dot{margin-right:0;width:1.1vh;height:1.1vh}
+.tv-dot.on{box-shadow:0 0 1.2vh var(--green)}
+.tv-kicker{font-size:3.4vh;letter-spacing:.42em;font-weight:600;color:var(--redtxt)}
+.tv-big{font-family:Oswald,'Arial Narrow',sans-serif;font-weight:600;font-size:36vh;letter-spacing:-.01em;color:#fff;text-shadow:0 0 6vh rgba(255,255,255,.12)}
+.tv-sub{font-size:3.3vh;letter-spacing:.3em;font-weight:500;color:var(--soft)}
+.tv-bar{height:.7vh;background:rgba(255,255,255,.08);margin-top:3vh}
+.tv-bar i{background:linear-gradient(90deg,#9C0F1C,var(--red),#FF6A73);box-shadow:0 0 2vh rgba(227,25,43,.6)}
+#tv.done .tv-bar i,#tv.work .tv-bar i{background:#fff;box-shadow:0 0 2vh rgba(255,255,255,.5)}
+.tv-idle .hora{font-family:Oswald,'Arial Narrow',sans-serif;font-weight:500;font-size:22vh;letter-spacing:.02em}
+.tv-idle img{height:11vh}
+.tv-idle .lema{font-size:3vh;letter-spacing:.6em;font-weight:500}
+.tv-aviso{background:linear-gradient(120deg,rgba(227,25,43,.92),rgba(150,12,26,.92));border:1px solid rgba(255,255,255,.12);box-shadow:0 3vh 8vh rgba(0,0,0,.45);border-radius:2.4vh}
+.tv-aviso .tag{font-size:2.4vh;letter-spacing:.35em;font-weight:600;background:rgba(0,0,0,.35);border-radius:99px;padding:1vh 1.6vw}
+.tv-aviso .txt{font-family:Oswald,'Arial Narrow',sans-serif;font-weight:500;letter-spacing:.01em}
+.tv-link{color:rgba(255,255,255,.2)}
+/* rutina */
+.tv-main.split{gap:4vw;padding:3vh 5vw 4vh 6vw}
+.tv-left{gap:1.4vh;padding:3vh 2vw;border-radius:3vh;background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.015));border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.split .tv-big{font-size:20vh}
+.split .tv-kicker{font-size:2.6vh;letter-spacing:.3em}
+.split .tv-sub{font-size:2.4vh;letter-spacing:.2em}
+.r-title{font-size:3vh;letter-spacing:.45em;font-weight:600;color:var(--redtxt);display:flex;align-items:center;gap:1.2vw}
+.r-title::before{content:'';width:3vw;height:.35vh;background:var(--red);border-radius:1vh}
+.r-list{gap:1.2vh}
+.r-item{background:linear-gradient(90deg,rgba(255,255,255,.055),rgba(255,255,255,.02));border:1px solid var(--line);border-left:none;border-radius:2vh;padding:.8vh 2.4vw .8vh .8vw;gap:2.2vw;position:relative;overflow:hidden}
+.r-item::before{content:'';position:absolute;left:0;top:18%;bottom:18%;width:.45vh;border-radius:1vh;background:rgba(255,255,255,.12);transition:background .3s}
+.r-item.now{background:linear-gradient(90deg,rgba(227,25,43,.26),rgba(227,25,43,.06));border-color:rgba(227,25,43,.45);box-shadow:0 0 4vh rgba(227,25,43,.18)}
+.r-item.now::before{background:var(--red);box-shadow:0 0 1.5vh var(--red)}
+.r-item .fh{background:rgba(0,0,0,.28);border-radius:1.4vh;padding:.4vh}
+.r-reps{font-weight:600;color:#fff;letter-spacing:.01em}
+.r-name{font-weight:500;color:#E9E6EE;letter-spacing:.04em}
+.tv-main.grid{gap:3vh;padding:3vh 5vw 4vh 6vw}
+.tv-main.grid .r-title{font-size:3.4vh}
+.r-grid{gap:2.2vh}
+.r-card{border-top:none;border:1px solid var(--line);background:linear-gradient(170deg,rgba(255,255,255,.06),rgba(255,255,255,.015));border-radius:2.6vh;position:relative;overflow:hidden;padding:2vh 1vw 2.2vh}
+.r-card::before{content:'';position:absolute;left:30%;right:30%;top:0;height:.4vh;border-radius:0 0 1vh 1vh;background:var(--red);box-shadow:0 0 2vh var(--red)}
+.r-card .r-name{color:var(--soft);letter-spacing:.12em}
+/* tap / chooser */
+#tvTap{background:radial-gradient(60vw 60vh at 50% 40%,rgba(227,25,43,.18),transparent 70%),rgba(8,8,11,.96)}
+#tvTap b{font-family:Oswald,'Arial Narrow',sans-serif;font-weight:500;letter-spacing:.04em}
+#tvTap button{box-shadow:0 1.5vh 5vh rgba(227,25,43,.45)}
+#chooser{background:radial-gradient(600px 500px at 0% 0%,rgba(227,25,43,.16),transparent 60%),radial-gradient(700px 600px at 100% 100%,rgba(30,64,140,.22),transparent 60%)}
+.choice{border-top:none;border:1px solid var(--line);background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));position:relative;overflow:hidden}
+.choice::before{content:'';position:absolute;left:24px;top:0;width:44px;height:3px;background:var(--red);border-radius:0 0 3px 3px}
+/* control */
+body:has(#ctl:not(.hide)){background:radial-gradient(500px 400px at 0% 0%,rgba(227,25,43,.14),transparent 60%),radial-gradient(600px 500px at 100% 100%,rgba(30,64,140,.18),transparent 60%),var(--ink);background-attachment:fixed}
+.card{background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:22px}
+.card h2{font-weight:600;letter-spacing:2px;font-size:20px}
+.status{background:rgba(255,255,255,.05);border:1px solid var(--line)}
+input,textarea,select{background:rgba(0,0,0,.35);border:1px solid var(--line)}
+.tabs button{background:rgba(0,0,0,.3);border:1px solid var(--line)}
+.tabs button.sel{background:var(--red);border-color:var(--red);box-shadow:0 6px 20px rgba(227,25,43,.35)}
+.btn{background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.btn.main{background:linear-gradient(135deg,#F02536,#B10F1F);border-color:transparent;box-shadow:0 8px 24px rgba(227,25,43,.35)}
+.preview{background:rgba(0,0,0,.35);border:1px solid var(--line)}
+.preview .b{font-weight:600}
+.r-row{background:rgba(0,0,0,.28);border:1px solid var(--line)}
+.r-row .fig{background:rgba(255,255,255,.04)}
+.r-row .acts button{background:rgba(255,255,255,.06)}
+.chips button,.saved span{background:rgba(0,0,0,.3)}
+/* ====== ESTILO RXT v3 · lenguaje de la app de socios (sin morados) ====== */
+:root{
+  --bg:#050505; --ink:#050505; --ink2:#0E0E12; --card:rgba(13,13,15,.66); --line:rgba(255,255,255,.11);
+  --paper:#FFFFFF; --soft:#C9C6D1;
+  --red:#DC2626; --redtxt:#FF5A5A; --red-hi:#FF4D4D; --red-dk:#8E1410;
+  --yellow:#FCD34D; --green:#22C55E; --green-hi:#4ADE80; --blue:#2F6BFF; --blue-dk:#1B3FD0; --navy:#13274F;
+  --f-disp:'Bebas Neue','Oswald','Arial Narrow',Impact,sans-serif;
+  --f-body:Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  --f-hand:'Caveat','Segoe Script','Bradley Hand',cursive;
+  --glass:linear-gradient(160deg,rgba(255,255,255,.085),rgba(255,255,255,.02) 46%,rgba(13,13,15,.5));
+  --spec:inset 0 1px 0 rgba(255,255,255,.2), inset 0 -1px 0 rgba(255,255,255,.04);
+  --cta:linear-gradient(135deg,#4F8DF7 0%,#2F6BFF 42%,#1B3FD0 100%);
+  --go:linear-gradient(135deg,#4ADE80 0%,#22C55E 50%,#15803D 100%);
+  --fire:linear-gradient(135deg,#FF4D4D 0%,#DC2626 48%,#8E1410 100%);
+  color-scheme:dark;
+}
+html,body{background:var(--bg);color:var(--paper);font-family:var(--f-body)}
+body:has(#ctl:not(.hide)){background:var(--bg)}
+.cond{font-family:var(--f-disp);letter-spacing:.04em}
+.amb{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:var(--bg)}
+.amb canvas{position:absolute;inset:-10%;width:120%;height:120%}
+.amb::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(5,5,5,.18) 0%,rgba(5,5,5,.5) 62%,rgba(5,5,5,.82) 100%)}
+#chooser,#ctl{position:relative;z-index:1}
+.hw{font-family:var(--f-hand);font-weight:700;font-style:normal;color:var(--yellow);display:inline-block;transform:rotate(-3deg);line-height:.95;text-transform:none;letter-spacing:0;text-shadow:0 2px 14px rgba(252,211,77,.28)}
+#chooser{background:none;gap:26px;padding-block:40px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+#chooser img{width:180px}
+#chooser .hw{font-size:44px;margin-top:-6px}
+#chooser p{color:var(--soft);font-size:16px}
+.choice{border:1px solid var(--line);border-radius:22px;padding:26px 22px 24px;background:var(--glass);box-shadow:var(--spec);color:#fff;transition:transform .16s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
+.choice::before{display:none}
+.choice b{font-family:var(--f-disp);font-size:46px;font-weight:400;letter-spacing:.04em;line-height:.95}
+.choice span{color:rgba(255,255,255,.86);font-size:15px}
+.choice[data-mode="tele"]{background:var(--cta);border-color:rgba(255,255,255,.22);box-shadow:var(--spec),0 16px 40px -10px rgba(47,107,255,.7)}
+.choice[data-mode="control"]{background:var(--fire);border-color:rgba(255,255,255,.2);box-shadow:var(--spec),0 16px 40px -10px rgba(220,38,38,.65)}
+.choice:hover{transform:translateY(-3px)}
+.choice:active{transform:scale(.975)}
+/* TELE */
+#tv,#tv.work,#tv.rest{background:transparent}
+#tv.done{background:radial-gradient(90vw 90vh at 50% 42%,rgba(220,38,38,.55),rgba(142,20,16,.25) 70%,transparent)}
+#tv::after{background:radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.5))}
+#tv>.stripe{display:none}
+#tv>#tvTap{position:fixed;z-index:5}
+#tv>.tv-link{position:fixed;z-index:4}
+.tv-top{padding:4vh 5vw 0 5vw;gap:2vw}
+.tv-top img{height:5vh;opacity:1}
+.tv-hw{font-size:5.4vh;margin-right:auto;margin-left:1vw}
+.tv-clock{font-family:var(--f-disp);font-size:4.6vh;font-weight:400;letter-spacing:.1em;padding:.7vh 2vw .5vh;background:var(--glass);border:1px solid var(--line);box-shadow:var(--spec);color:#fff}
+.tv-dot{width:1.3vh;height:1.3vh;background:rgba(255,255,255,.3)}
+.tv-dot.on{background:var(--green);box-shadow:0 0 1.6vh var(--green)}
+.tv-main{padding:0 5vw;gap:2vh}
+.tv-kicker{font-family:var(--f-disp);font-weight:400;font-size:4.2vh;letter-spacing:.14em;line-height:1;color:#fff;background:var(--fire);padding:1.2vh 2.6vw .9vh;border-radius:99px;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 6vh rgba(220,38,38,.6);text-align:center}
+.tv-kicker:empty,.tv-sub:empty,.tv-next:empty,.tv-count:empty{display:none}
+#tv.rest .tv-kicker{background:var(--cta);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 6vh rgba(47,107,255,.65)}
+#tv.done .tv-kicker{background:var(--yellow);color:#231A00;box-shadow:0 0 6vh rgba(252,211,77,.6)}
+.tv-big{font-family:var(--f-disp);font-weight:400;font-size:42vh;line-height:.86;letter-spacing:.02em;color:#fff;text-shadow:0 0 8vh rgba(255,255,255,.2),0 1vh 3vh rgba(0,0,0,.5);margin-top:1vh}
+#tv.work .tv-big{text-shadow:0 0 9vh rgba(255,90,90,.75),0 1vh 3vh rgba(0,0,0,.5)}
+#tv.rest .tv-big{text-shadow:0 0 9vh rgba(79,141,247,.85),0 1vh 3vh rgba(0,0,0,.5)}
+#tv.done .tv-big{text-shadow:0 0 9vh rgba(252,211,77,.7),0 1vh 3vh rgba(0,0,0,.5)}
+.tv-sub{font-family:var(--f-disp);font-weight:400;font-size:4.4vh;letter-spacing:.2em;color:var(--soft)}
+#tv.done .tv-sub{color:#fff}
+.tv-bar{width:72vw;height:1.6vh;border-radius:99px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);margin-top:2.4vh}
+.tv-bar i{border-radius:99px;background:linear-gradient(90deg,#DC2626,#F97316 55%,#FCD34D);box-shadow:0 0 3vh rgba(249,115,22,.7)}
+#tv.rest .tv-bar i{background:linear-gradient(90deg,#1B3FD0,#2F6BFF 50%,#67E8F9);box-shadow:0 0 3vh rgba(47,107,255,.8)}
+#tv.done .tv-bar i{background:#fff;box-shadow:0 0 3vh rgba(255,255,255,.6)}
+.tv-next{font-family:var(--f-disp);font-size:4.6vh;letter-spacing:.06em;color:#fff;background:rgba(0,0,0,.4);border:1px solid var(--line);border-radius:99px;padding:1vh 2.4vw .7vh;margin-top:1.4vh}
+.tv-next b{font-family:var(--f-hand);font-weight:700;color:var(--yellow);font-size:1.15em;margin-right:.8vw;letter-spacing:0}
+.tv-count{font-family:var(--f-disp);font-size:6vh;letter-spacing:.08em;color:#231A00;background:var(--yellow);border-radius:2vh;padding:1vh 3vw .6vh;margin-top:1.6vh;box-shadow:0 0 5vh rgba(252,211,77,.45)}
+.split .tv-next{font-size:3.4vh;text-align:center}
+.split .tv-count{font-size:4.4vh}
+.tv-idle{gap:1.5vh}
+.tv-idle img{height:12vh}
+.tv-idle .hora{font-family:var(--f-disp);font-weight:400;font-size:38vh;line-height:.86;letter-spacing:.02em;text-shadow:0 0 9vh rgba(79,141,247,.5),0 1vh 3vh rgba(0,0,0,.5)}
+.tv-idle .lema{font-family:var(--f-hand);font-weight:700;text-transform:none;letter-spacing:0;font-size:9vh;color:var(--yellow);transform:rotate(-3deg);line-height:.9;text-shadow:0 .4vh 3vh rgba(252,211,77,.3)}
+.tv-aviso{margin:0 5vw 5vh 5vw;padding:2.6vh 3vw;border-radius:3vh;background:var(--cta);border:1px solid rgba(255,255,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.34),0 2vh 7vh -1vh rgba(47,107,255,.75);animation:in .6s cubic-bezier(.2,.8,.2,1)}
+#tv.done .tv-aviso{background:var(--cta)}
+.tv-aviso .tag{font-family:var(--f-disp);font-weight:400;font-size:3.2vh;letter-spacing:.16em;line-height:1;background:var(--yellow);color:#231A00;border-radius:99px;padding:1.1vh 1.8vw .8vh}
+.tv-aviso .txt{font-family:var(--f-disp);font-weight:400;font-size:6.6vh;letter-spacing:.03em;line-height:1.02;color:#fff;text-wrap:balance}
+.tv-aviso.solo{margin:0 5vw;padding:6vh 4.5vw;gap:3vh}
+.tv-aviso.solo .txt{font-size:13vh;line-height:.98}
+.tv-link{color:rgba(255,255,255,.34);font-family:var(--f-body)}
+.tv-main.split{gap:3vw;padding:3vh 5vw 4vh 5vw}
+.tv-left{border-radius:3vh;background:var(--glass);border:1px solid var(--line);box-shadow:var(--spec),0 2vh 6vh rgba(0,0,0,.35);padding:3vh 2vw;gap:1.6vh}
+.split .tv-big{font-size:25vh}
+.split .tv-kicker{font-size:3.2vh;letter-spacing:.12em;padding:1vh 1.8vw .7vh}
+.split .tv-sub{font-size:3.1vh;letter-spacing:.14em}
+.split .tv-bar{height:1.3vh}
+.r-title{font-family:var(--f-disp);font-weight:400;font-size:5.6vh;letter-spacing:.05em;line-height:1;color:#fff;gap:1.4vw;align-items:baseline}
+.r-title::before{content:'hoy toca';width:auto;height:auto;background:none;border-radius:0;font-family:var(--f-hand);font-weight:700;text-transform:none;letter-spacing:0;font-size:1.05em;color:var(--yellow);transform:rotate(-3deg);display:inline-block;text-shadow:0 .3vh 2vh rgba(252,211,77,.3)}
+.tv-main.grid .r-title{font-size:6.4vh}
+.r-list{gap:1.2vh}
+.r-item{background:var(--glass);border:1px solid var(--line);border-radius:2.2vh;box-shadow:var(--spec);padding:.8vh 2.4vw .8vh .8vw;transition:background .35s,box-shadow .35s,border-color .35s,transform .35s cubic-bezier(.2,.8,.2,1)}
+.r-item::before{display:none}
+.r-item.now{background:var(--cta);border-color:rgba(255,255,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.36),0 0 6vh rgba(47,107,255,.7);transform:scale(1.015)}
+.r-item.nx{border-color:rgba(252,211,77,.55)}
+.r-item .fh{background:rgba(0,0,0,.34);border-radius:1.6vh;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.r-item.now .fh{background:rgba(5,10,40,.45)}
+.r-reps{font-family:var(--f-disp);font-weight:400;color:var(--yellow);letter-spacing:.02em;text-shadow:0 .3vh 1.5vh rgba(0,0,0,.5)}
+.r-name{font-family:var(--f-disp);font-weight:400;color:#fff;letter-spacing:.04em;text-shadow:0 .3vh 1.5vh rgba(0,0,0,.5)}
+.tv-main.grid{padding:3vh 5vw 4vh 5vw;gap:2.6vh}
+.r-card{background:var(--glass);border:1px solid var(--line);border-radius:2.8vh;box-shadow:var(--spec)}
+.r-card::before{display:none}
+.r-card .r-reps{color:var(--yellow)}
+.r-card .r-name{color:#fff;letter-spacing:.06em}
+#tvTap{background:rgba(5,5,5,.9);gap:2vh}
+#tvTap b{font-family:var(--f-disp);font-weight:400;font-size:13vh;letter-spacing:.04em;line-height:.9}
+#tvTap em{font-size:7vh;margin-top:-1.5vh}
+#tvTap span{color:var(--soft);font-size:3.2vh;max-width:60vw;line-height:1.35}
+#tvTap button{font-family:var(--f-disp);font-weight:400;font-size:5.4vh;letter-spacing:.1em;padding:2vh 6vw 1.6vh;background:var(--go);color:#04210F;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 7vh rgba(34,197,94,.6);animation:late 2.6s ease-in-out infinite;transition:transform .14s}
+#tvTap button:active{transform:scale(.97)}
+#tvTap input{font-family:var(--f-disp);font-size:9vh;letter-spacing:.3em;text-align:center;width:46vw;padding:1.4vh 2vw 1vh;border-radius:2vh;background:rgba(0,0,0,.5);border:2px solid rgba(252,211,77,.6);color:#fff;text-transform:uppercase}
+@keyframes late{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 5vh rgba(34,197,94,.45)}50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 9vh rgba(34,197,94,.8)}}
+/* CONTROL */
+#ctl{max-width:600px;padding-block:18px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));gap:16px}
+.ctl-head{padding:8px 2px 0}
+.ctl-head img{height:32px}
+.ctl-hw{font-size:30px;margin:-6px 0 2px 4px;align-self:flex-start}
+.status{font-size:12.5px;font-weight:700;color:var(--soft);background:var(--glass);border:1px solid var(--line);box-shadow:var(--spec);padding:8px 14px}
+.status i{background:rgba(255,255,255,.35)}
+.status.on{background:var(--green);border-color:var(--green);color:#04210F;box-shadow:0 0 22px rgba(34,197,94,.45)}
+.status.on i{background:#04210F}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--spec),0 18px 40px -22px rgba(0,0,0,.9);padding:20px 18px;gap:16px;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 70% at 0% 0%,rgba(220,38,38,.16),transparent 60%)}
+.card.rut::before{background:radial-gradient(120% 70% at 0% 0%,rgba(19,39,79,.55),transparent 60%)}
+.card.avi::before{background:radial-gradient(120% 70% at 0% 0%,rgba(47,107,255,.2),transparent 60%)}
+.card.sala::before{background:radial-gradient(120% 70% at 0% 0%,rgba(252,211,77,.12),transparent 60%)}
+.card>*{position:relative}
+.card h2{font-family:var(--f-disp);font-weight:400;font-size:32px;letter-spacing:.04em;line-height:.95}
+.card h2 small{font-family:var(--f-body);font-size:13.5px;color:var(--soft);line-height:1.45;margin-top:8px}
+.tabs{gap:6px;padding:5px;border-radius:18px;background:rgba(0,0,0,.4);border:1px solid var(--line)}
+.tabs button{background:transparent;border:0;border-radius:13px;color:var(--soft);font-family:var(--f-disp);font-weight:400;font-size:19px;letter-spacing:.06em;padding:11px 4px 9px;transition:color .2s,background .2s,box-shadow .2s}
+.tabs button.sel{background:var(--fire);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 8px 22px -6px rgba(220,38,38,.75)}
+label{font-size:11px;font-weight:800;letter-spacing:1.4px;color:var(--soft)}
+input,textarea,select{background:rgba(0,0,0,.45);border:1px solid var(--line);border-radius:14px;color:#fff;font-family:var(--f-body);transition:border-color .15s,box-shadow .15s}
+input::placeholder,textarea::placeholder{color:#9E9AA8}
+input:focus,textarea:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(47,107,255,.28)}
+.fields input{font-family:var(--f-disp);font-size:26px;letter-spacing:.04em;padding:9px 14px 6px}
+.hint{color:var(--soft)}
+.preview{background:rgba(0,0,0,.5);border:1px solid var(--line);border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06);padding:16px 18px 14px;gap:6px}
+.preview .k{font-family:var(--f-disp);font-weight:400;font-size:15px;letter-spacing:.16em;line-height:1;color:#fff;background:var(--fire);padding:6px 13px 4px;border-radius:99px;box-shadow:0 0 18px rgba(220,38,38,.5)}
+.preview .b{font-family:var(--f-disp);font-weight:400;font-size:76px;letter-spacing:.03em;line-height:.9;text-shadow:0 0 30px rgba(255,255,255,.18)}
+.preview .s{font-size:13px;color:var(--soft);font-weight:600}
+.btn{font-family:var(--f-disp);font-weight:400;font-size:19px;letter-spacing:.06em;padding:15px 8px 12px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid var(--line);color:#fff;box-shadow:var(--spec);transition:transform .12s cubic-bezier(.4,0,.2,1),filter .15s,opacity .2s}
+.btn:hover:not(:disabled){filter:brightness(1.12)}
+.btn:active:not(:disabled){transform:scale(.975)}
+.btn:disabled{opacity:.38;box-shadow:none}
+.btn.main{background:var(--cta);border-color:rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.34),0 10px 26px -8px rgba(47,107,255,.85)}
+#bStart{background:var(--go);color:#04210F;border-color:rgba(255,255,255,.3);font-size:26px;padding:17px 12px 13px;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 10px 28px -8px rgba(34,197,94,.85)}
+#bStop:not(:disabled){background:rgba(220,38,38,.16);border-color:rgba(255,90,90,.6);color:#FF8A8A}
+#bPause:not(:disabled){background:rgba(252,211,77,.14);border-color:rgba(252,211,77,.6);color:var(--yellow)}
+#bPlus{background:var(--yellow);color:#231A00;border-color:transparent;font-size:24px}
+#cntBox .n{font-family:var(--f-disp);font-size:44px;text-align:center;color:var(--yellow);grid-column:1/-1;line-height:1}
+#rAdd,#rSave{background:rgba(255,255,255,.05);border-style:dashed;border-color:rgba(255,255,255,.26);box-shadow:none}
+.chips button{background:rgba(255,255,255,.06);border:1px solid var(--line);color:#fff;font-weight:600;transition:background .15s,border-color .15s,transform .12s}
+.chips button:hover{background:rgba(47,107,255,.22);border-color:rgba(79,141,247,.7)}
+.chips button:active{transform:scale(.96)}
+.onair{font-size:13px;color:var(--soft)}
+.onair b{color:var(--yellow);font-weight:700}
+.r-row{background:rgba(0,0,0,.4);border:1px solid var(--line);border-radius:16px}
+.r-row .fig,.r-row .fh{border-radius:12px}
+.r-row .acts button{background:rgba(255,255,255,.08);color:#fff;border-radius:10px;font-size:12.5px;padding:7px 12px}
+.r-row .acts button[data-a="del"]{color:#FF8A8A}
+.saved span{background:rgba(19,39,79,.55);border-color:rgba(79,141,247,.5);color:#fff}
+.saved span button{color:rgba(255,255,255,.75)}
+.sala-code{font-family:var(--f-disp);font-size:54px;letter-spacing:.3em;color:var(--yellow);text-align:center;line-height:1;padding:6px 0 2px}
+.switch{color:var(--soft);font-size:13.5px;text-underline-offset:3px}
+button:focus-visible,.choice:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+@keyframes sube{from{opacity:.0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#ctl>*{animation:sube .5s cubic-bezier(.2,.8,.2,1) backwards}
+#ctl>*:nth-child(2){animation-delay:.04s}#ctl>*:nth-child(3){animation-delay:.09s}#ctl>*:nth-child(4){animation-delay:.14s}#ctl>*:nth-child(5){animation-delay:.19s}#ctl>*:nth-child(n+6){animation-delay:.24s}
+@media (prefers-reduced-motion:reduce){#ctl>*,.tv-aviso,#tvTap button{animation:none}.choice,.btn,.r-item{transition:none}}
+.back{font-family:var(--f-disp);font-size:19px;letter-spacing:.06em;color:#fff;background:var(--glass);border:1px solid var(--line);box-shadow:var(--spec);border-radius:99px;padding:9px 16px 7px;cursor:pointer;line-height:1;transition:transform .12s,background .15s}
+.back:hover{background:rgba(255,255,255,.12)}.back:active{transform:scale(.96)}
+.ctl-head{gap:12px}.ctl-head img{margin-right:auto}
+.tv-back{position:fixed;z-index:4;top:auto;bottom:2.4vh;left:2vw;font-size:2.4vh;padding:1vh 1.4vw .8vh;opacity:.45}
+.tv-back:hover,.tv-back:focus-visible{opacity:1}
+#tv>#tvCode{left:11vw!important}
+.tap-back{position:absolute;top:4vh;left:3vw;font-size:3vh;padding:1.2vh 1.8vw 1vh}
+#ctl .back,#tv .back,#tvTap .back{white-space:nowrap;width:auto;right:auto;margin:0;flex:none;animation:none;background:rgba(255,255,255,.08);color:#fff;border:1px solid var(--line);box-shadow:var(--spec);font-family:var(--f-disp);font-weight:400;letter-spacing:.06em}
+#tvTap .tap-back{position:absolute;top:4vh;left:3vw;font-size:3vh;padding:1.2vh 1.8vw 1vh}
+#tv .tv-back{position:fixed;bottom:2.4vh;left:2vw;top:auto;font-size:2.4vh;padding:1vh 1.4vw .8vh;opacity:.5}
+#tv .tv-back:hover,#tv .tv-back:focus-visible{opacity:1}
+.r-row{grid-template-columns:56px 1fr 74px}
+.exbtn{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;min-width:0;background:rgba(0,0,0,.45);border:1px solid var(--line);border-radius:14px;color:#fff;font-family:var(--f-body);font-weight:700;font-size:14.5px;line-height:1.2;padding:10px 12px;cursor:pointer}
+.exbtn i{font-style:normal;color:var(--yellow);font-size:12px;flex:none}
+#picker{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;animation:none!important}
+#picker.hide{display:none}
+.pk{width:100%;max-width:600px;height:86vh;height:86dvh;background:#0D0D10;border:1px solid var(--line);border-bottom:0;border-radius:24px 24px 0 0;box-shadow:var(--spec),0 -20px 60px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:12px;padding:16px 16px 0;animation:pkup .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes pkup{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.pk-top{display:flex;align-items:baseline;gap:10px}
+.pk-top b{font-family:var(--f-disp);font-weight:400;font-size:30px;letter-spacing:.04em;line-height:1}
+.pk-top span{font-size:12.5px;color:var(--soft);margin-right:auto}
+.pk-top button{background:rgba(255,255,255,.08);border:1px solid var(--line);color:#fff;border-radius:99px;width:38px;height:38px;font-size:15px;cursor:pointer}
+#pkQ{width:100%;padding:13px 16px;font-size:16px;border-radius:14px}
+.pk-cats{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;flex:none}
+.pk-cats::-webkit-scrollbar{display:none}
+.pk-cats button{flex:none;white-space:nowrap;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--soft);border-radius:99px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer}
+.pk-cats button.sel{background:var(--fire);border-color:transparent;color:#fff}
+.pk-list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:6px;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.pk-list h4{margin:14px 2px 4px;font-family:var(--f-hand);font-weight:700;font-size:24px;color:var(--yellow);letter-spacing:0}
+.pk-list h4:first-child{margin-top:2px}
+.pk-list button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#fff;border-radius:12px;padding:12px 14px;font-size:15px;font-weight:600;cursor:pointer}
+.pk-list button small{font-size:11.5px;color:var(--soft);font-weight:600;flex:none}
+.pk-list button.on{background:var(--cta);border-color:rgba(255,255,255,.25)}
+.pk-list button:active{transform:scale(.99)}
+.tap-code{font-family:var(--f-disp);font-size:20vh;letter-spacing:.18em;line-height:1;color:var(--yellow);text-shadow:0 0 6vh rgba(252,211,77,.45);padding-left:.18em}
+.tv-sala{font-family:var(--f-disp);font-size:3.6vh;letter-spacing:.16em;color:var(--yellow);background:rgba(0,0,0,.35);border:1px solid rgba(252,211,77,.35);border-radius:99px;padding:.8vh 1.6vw .5vh;display:flex;align-items:baseline;gap:.8vw}
+.tv-sala small{font-family:var(--f-body);font-size:1.6vh;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);font-weight:700}
+.tv-sala:empty{display:none}
+#ctl.nocode .card.sala{order:-1;border-color:rgba(252,211,77,.55);box-shadow:var(--spec),0 0 0 1px rgba(252,211,77,.25),0 18px 40px -22px rgba(0,0,0,.9)}
+#ctl.nocode .ctl-head{order:-3}#ctl.nocode .ctl-hw{order:-2}
+</style>
+</head>
+<body>
+
+<div class="amb" aria-hidden="true"><canvas id="amb" width="64" height="36"></canvas></div>
+<!-- Selector de modo -->
+<section id="chooser" class="hide">
+  <img src="data:image/png;base64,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" alt="RXT">
+  <div class="hw">¿qué pantalla es esta?</div>
+  <p>Abre esta misma liga en la tele y en el punto de venta. Elige qué es este aparato:</p>
+  <div class="choices">
+    <button class="choice" data-mode="tele"><b>Tele</b><span>Pantalla grande con reloj, timers y avisos.</span></button>
+    <button class="choice" data-mode="control"><b>Control</b><span>Desde aquí pones timers y avisos en la tele.</span></button>
+  </div>
+</section>
+
+<!-- Tele -->
+<section id="tv" class="hide">
+  <div class="stripe"></div>
+  <div class="tv-top">
+    <img src="data:image/png;base64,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" alt="RXT">
+    <span class="hw tv-hw">familia roxet</span>
+    <span class="tv-sala" id="tvSalaTag"></span>
+    <div class="tv-clock"><span class="tv-dot" id="tvDot"></span><span id="tvClock">--:--</span></div>
+  </div>
+  <div class="tv-main" id="tvMain"></div>
+  <div id="tvAviso"></div>
+  <button class="back tv-back" id="tvBack" aria-label="Atrás">‹ Atrás</button><button class="tv-link" id="tvToCtl">Control aquí</button><button class="tv-link" id="tvCode" style="right:auto;left:2vw">Nuevo código</button>
+  <div id="tvTap">
+    <button class="back tap-back" id="tapBack" aria-label="Atrás">‹ Atrás</button>
+    <b class="cond">Pantalla RXT</b>
+    <em class="hw">la tele del club</em>
+    <span id="tvTapTxt">Toca para activar la pantalla completa y el sonido de los timers.</span>
+    <div class="tap-code" id="tapCode"></div>
+    <input id="tvSala" class="hide">
+    <button id="tvStart">ACTIVAR</button>
+  </div>
+</section>
+
+<!-- Control -->
+<section id="ctl" class="hide">
+  <div class="ctl-head">
+    <button class="back" id="ctlBack" aria-label="Atrás">‹ Atrás</button>
+    <img src="data:image/png;base64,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" alt="RXT">
+    <div class="status" id="ctlStatus"><i></i><span>Buscando la tele…</span></div>
+  </div>
+  <div class="hw ctl-hw">tú mandas en la tele</div>
+
+  <div class="card">
+    <h2>Timer<small>Elige el tipo, ajusta y dale iniciar. Arranca con 10 segundos para prepararse.</small></h2>
+    <div class="tabs" id="tabs">
+      <button data-t="amrap" class="sel">AMRAP</button>
+      <button data-t="emom">EMOM</button>
+      <button data-t="fortime">FOR TIME</button>
+      <button data-t="tabata">TABATA</button>
+    </div>
+    <div class="fields" id="fields"></div>
+    <label>Nombre del bloque (opcional)<input id="fLabel" maxlength="40" placeholder="Ej. WOD del día"></label>
+    <div class="preview" id="pv"><span class="k" id="pvK">LISTO</span><span class="b" id="pvB">00:00</span><span class="s" id="pvS">&nbsp;</span></div>
+    <div class="btns">
+      <button class="btn main full" id="bStart">INICIAR</button>
+      <button class="btn" id="bPause" disabled>PAUSAR</button>
+      <button class="btn" id="bStop" disabled>TERMINAR</button>
+    </div>
+    <div class="btns hide" id="cntBox"><div class="n" id="cntN">0 RONDAS</div><button class="btn" id="bMinus">−1</button><button class="btn" id="bPlus">+1 RONDA</button></div>
+  </div>
+
+
+  <div class="card rut">
+    <h2>Rutina en la tele<small>Arma la rutina del día. En la tele sale cada ejercicio con su monigote haciéndolo. Si hay un timer, se ven los dos juntos.</small></h2>
+    <label>Título<input id="rTitle" maxlength="40" placeholder="WOD del día"></label>
+    <div id="rItems"></div>
+    <button class="btn full" id="rAdd">+ AGREGAR EJERCICIO</button>
+    <div class="btns">
+      <button class="btn main" id="rShow">MOSTRAR EN TELE</button>
+      <button class="btn" id="rHide">QUITAR</button>
+    </div>
+    <p class="onair" id="rOnair">En la tele: <b>sin rutina</b></p>
+    <div class="saved" id="rSaved"></div>
+    <button class="btn full" id="rSave">GUARDAR ESTA RUTINA</button>
+  </div>
+  <div class="card avi">
+    <h2>Aviso en la tele<small>Se muestra abajo del timer, o en grande si no hay timer.</small></h2>
+    <textarea id="fAviso" maxlength="120" placeholder="Escribe el aviso…"></textarea>
+    <div class="chips" id="chips">
+      <button>Shot del día en la Energy Bar</button>
+      <button>Bienvenidos a la Familia Roxet</button>
+      <button>Agua y toalla, siempre</button>
+      <button>Etiquétanos: #FamiliaRoxet</button>
+      <button>Hoy cerramos a las 9 pm</button>
+    </div>
+    <div class="btns">
+      <button class="btn main" id="bAviso">MOSTRAR</button>
+      <button class="btn" id="bQuitar">QUITAR</button>
+    </div>
+    <p class="onair" id="onair">En la tele: <b>sin aviso</b></p>
+  </div>
+
+  <div class="card sala">
+    <h2>Conectar con la tele<small>El código sale en la tele (arriba a la derecha). Escríbelo una vez y este celular queda conectado. Solo quien tenga el código puede mandar a la tele.</small></h2>
+    <div class="sala-code" id="salaCode">------</div>
+    <label>Código de la tele<input id="salaJoin" maxlength="8" placeholder="Escríbelo aquí" autocomplete="off" style="text-transform:uppercase;font-family:var(--f-disp);font-size:24px;letter-spacing:.2em"></label>
+    <button class="btn main full" id="salaJoinB">CONECTAR</button>
+    <button class="btn full" id="salaShare">PASAR EL CÓDIGO A OTRO COACH</button>
+    <p class="onair" id="salaMsg"></p>
+  </div>
+  <p class="hint">Abre esta misma liga en la tele y en este control; los dos necesitan internet. Si la tele no aparece conectada, revisa que tenga el mismo código y recarga la página.</p>
+  <div id="picker" class="hide" role="dialog" aria-label="Elegir ejercicio">
+    <div class="pk">
+      <div class="pk-top"><b>Elige ejercicio</b><span id="pkN"></span><button id="pkClose" aria-label="Cerrar">✕</button></div>
+      <input id="pkQ" placeholder="Buscar: sentadilla, kettlebell, burpee…" autocomplete="off">
+      <div class="pk-cats" id="pkCats"></div>
+      <div class="pk-list" id="pkList"></div>
+    </div>
+  </div>
+  <button class="switch" id="ctlToTv">Usar este aparato como tele</button>
+</section>
+
+<script>
+(() => {
+  // ---------------- estado ----------------
+  const PREP = 10; // segundos para prepararse
+  let state = { v: 2, timer: null, aviso: null, routine: null, count: null };
+  let changedAt = Date.now();
+  let mode = null, room = null, remote = null, touched = false;
+
+  const $ = id => document.getElementById(id);
+  const pad = n => String(Math.max(0, Math.floor(n))).padStart(2, '0');
+  const mmss = s => { s = Math.max(0, Math.ceil(s)); return pad(s / 60) + ':' + pad(s % 60); };
+  const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const EXIDS = FIG.list.map(e => e.id);
+
+  // ---------------- cálculo del timer ----------------
+  function elapsedOf(t, ref) { return t ? (t.elapsed + (t.running ? Date.now() - ref : 0)) / 1000 : 0; }
+  function desc(t) {
+    if (t.type === 'amrap') return 'AMRAP ' + Math.round(t.total / 60) + ' min';
+    if (t.type === 'fortime') return 'For Time · tope ' + Math.round(t.total / 60) + ' min';
+    if (t.type === 'emom') return 'EMOM ' + t.rounds + ' rondas';
+    if (t.type === 'tabata') return 'Tabata ' + t.rounds + ' rondas';
+    return '';
+  }
+  function doneV(t, k) { return { kicker: k || 'TERMINADO', big: '¡BIEN!', sub: (t.label ? t.label.toUpperCase() + ' · ' : '') + 'Buen trabajo, Familia Roxet', pct: 1, phase: 'done', cue: -1, idx: -1 }; }
+  function view(t, el) {
+    if (!t) return null;
+    const x = el - PREP;
+    const name = t.label ? t.label.toUpperCase() + ' · ' : '';
+    if (x < 0) return { kicker: 'PREPÁRATE', big: String(Math.ceil(-x)), sub: name + desc(t), pct: 0, phase: 'prep', cue: Math.ceil(-x), idx: 0 };
+    if (t.type === 'amrap') {
+      const left = t.total - x;
+      if (left <= 0) return doneV(t);
+      return { kicker: 'AMRAP', big: mmss(left), sub: name + 'Quedan ' + Math.ceil(left / 60) + ' min', pct: x / t.total, phase: 'work', cue: Math.ceil(left), idx: -1 };
+    }
+    if (t.type === 'fortime') {
+      if (x >= t.total) return doneV(t, 'TIEMPO TOPE');
+      return { kicker: 'FOR TIME', big: mmss(x), sub: name + 'Tope ' + Math.round(t.total / 60) + ' min', pct: x / t.total, phase: 'work', cue: Math.ceil(t.total - x), idx: -1 };
+    }
+    if (t.type === 'emom') {
+      const tot = t.every * t.rounds;
+      if (x >= tot) return doneV(t);
+      const r = Math.floor(x / t.every) + 1, left = t.every - (x % t.every);
+      return { kicker: 'EMOM · RONDA ' + r + ' / ' + t.rounds, big: mmss(left), sub: name + 'Cada ' + (t.every % 60 === 0 ? (t.every / 60) + ' min' : t.every + ' s'), pct: x / tot, phase: 'work', cue: Math.ceil(left), idx: r - 1 };
+    }
+    if (t.type === 'tabata') {
+      const cyc = t.work + t.rest, tot = cyc * t.rounds - t.rest;
+      if (x >= tot) return doneV(t);
+      const r = Math.floor(x / cyc) + 1, w = x % cyc, isWork = w < t.work;
+      const left = isWork ? t.work - w : cyc - w;
+      return { kicker: (isWork ? 'TRABAJO' : 'DESCANSO') + ' · RONDA ' + r + ' / ' + t.rounds, big: mmss(left), sub: name + t.work + ' s / ' + t.rest + ' s', pct: x / tot, phase: isWork ? 'work' : 'rest', cue: Math.ceil(left), idx: isWork ? r - 1 : r };
+    }
+    return null;
+  }
+
+  // ---------------- sonido (tele) ----------------
+  let ac = null, lastCue = null;
+  function beep(freq, dur) {
+    if (!ac) return;
+    try {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'square'; o.frequency.value = freq; o.connect(g); g.connect(ac.destination);
+      const n = ac.currentTime; g.gain.setValueAtTime(0.0001, n); g.gain.exponentialRampToValueAtTime(0.25, n + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, n + dur);
+      o.start(n); o.stop(n + dur + 0.02);
+    } catch (e) {}
+  }
+  function cueSound(v, key) {
+    if (!v) { lastCue = null; return; }
+    const k = key + '|' + v.kicker + '|' + v.cue;
+    if (k === lastCue) return;
+    const prev = lastCue; lastCue = k;
+    if (prev === null) return;
+    if (v.phase === 'done') { if (prev.split('|')[1] !== v.kicker) beep(880, 1.1); return; }
+    if (v.cue >= 1 && v.cue <= 3) beep(660, 0.18);
+    else if (prev.split('|')[1] !== v.kicker) beep(990, 0.6);
+  }
+
+  // ---------------- monigotes ----------------
+  let figs = []; // {draw, host}
+  function mountFig(host, id) { const f = FIG.make(id); host.appendChild(f.svg); figs.push(f); return f; }
+  function exName(it) { return it.ex === 'otro' && it.name ? it.name : FIG.name(it.ex); }
+  function animate() {
+    const t = performance.now() / 1000;
+    figs = figs.filter(f => f.svg.isConnected);
+    for (const f of figs) f.draw(t);
+    requestAnimationFrame(animate);
+  }
+
+  // ---------------- TELE ----------------
+  function tvState() { return remote ? { s: remote.state, ref: remote.at } : { s: state, ref: changedAt }; }
+  let tvKey = '', tvAvKey = '';
+  function timerBlock() { return '<div class="tv-kicker cond" id="tvK"></div><div class="tv-big cond" id="tvB"></div><div class="tv-sub cond" id="tvS"></div><div class="tv-bar"><i id="tvBar"></i></div><div class="tv-count" id="tvC"></div><div class="tv-next" id="tvN"></div>'; }
+  function buildTv(s, v) {
+    const main = $('tvMain'); const now = new Date();
+    const r = s.routine && s.routine.items && s.routine.items.length ? s.routine : null;
+    main.className = 'tv-main';
+    if (r && v) {
+      main.classList.add('split');
+      const n = r.items.length, rh = Math.min(19, 66 / n);
+      main.innerHTML = '<div class="tv-left">' + timerBlock() + '</div><div class="tv-routine"><div class="r-title cond">' + esc(r.title || 'Rutina') + '</div><div class="r-list">' +
+        r.items.map((it, i) => '<div class="r-item" data-i="' + i + '"><span class="fh" style="height:100%;display:flex"></span><span class="r-reps cond" style="font-size:' + (rh * 0.5).toFixed(1) + 'vh">' + esc(it.reps || '') + '</span><span class="r-name cond" style="font-size:' + (rh * 0.36).toFixed(1) + 'vh">' + esc(exName(it)) + '</span></div>').join('') + '</div></div>';
+      main.querySelectorAll('.r-item').forEach((row, i) => mountFig(row.querySelector('.fh'), r.items[i].ex));
+    } else if (r) {
+      main.classList.add('grid');
+      const n = r.items.length, cols = n <= 3 ? n : n === 4 ? 2 : n <= 6 ? 3 : 4, rows = Math.ceil(n / cols);
+      const ch = 64 / rows;
+      main.innerHTML = '<div class="r-title cond">' + esc(r.title || 'Rutina') + '</div><div class="r-grid" style="grid-template-columns:repeat(' + cols + ',1fr);grid-template-rows:repeat(' + rows + ',1fr)">' +
+        r.items.map(it => '<div class="r-card"><span class="fh" style="flex:1;min-height:0;width:100%;display:flex;justify-content:center"></span><span class="r-reps cond" style="font-size:' + (ch * 0.19).toFixed(1) + 'vh">' + esc(it.reps || '') + '</span><span class="r-name cond" style="font-size:' + (ch * 0.13).toFixed(1) + 'vh">' + esc(exName(it)) + '</span></div>').join('') + '</div>';
+      main.querySelectorAll('.r-card').forEach((c, i) => { const f = mountFig(c.querySelector('.fh'), r.items[i].ex); f.svg.style.height = '100%'; f.svg.style.width = 'auto'; f.svg.style.aspectRatio = '1'; });
+    } else if (v) {
+      main.innerHTML = timerBlock();
+    } else if (!s.aviso) {
+      main.innerHTML = '<div class="tv-idle"><img src="' + document.querySelector('.tv-top img').src + '" alt="RXT"><div class="hora cond" id="tvHora">' + pad(now.getHours()) + ':' + pad(now.getMinutes()) + '</div><div class="lema cond">No entrenamos solos</div></div>';
+    } else main.innerHTML = '';
+    main.querySelectorAll('.fh svg').forEach(svg => { svg.style.height = '100%'; svg.style.width = 'auto'; });
+  }
+  function renderTv() {
+    const now = new Date();
+    $('tvClock').textContent = pad(now.getHours()) + ':' + pad(now.getMinutes());
+    const { s, ref } = tvState();
+    const t = s.timer;
+    const v = t ? view(t, elapsedOf(t, ref)) : null;
+    const hasR = !!(s.routine && s.routine.items && s.routine.items.length);
+    const key = (v ? 1 : 0) + '|' + (s.aviso ? 1 : 0) + '|' + (hasR ? JSON.stringify(s.routine) : '');
+    if (key !== tvKey) { tvKey = key; buildTv(s, v); }
+    const tv = $('tv');
+    tv.classList.toggle('work', !!v && v.phase === 'work' && t.type === 'tabata');
+    tv.classList.toggle('rest', !!v && v.phase === 'rest');
+    tv.classList.toggle('done', !!v && v.phase === 'done');
+    if (v && $('tvB')) {
+      $('tvK').textContent = v.kicker;
+      $('tvB').textContent = v.big;
+      $('tvS').textContent = v.sub + (t.running || v.phase === 'done' ? '' : ' · EN PAUSA');
+      $('tvBar').style.width = (v.pct * 100).toFixed(1) + '%';
+    }
+    if ($('tvHora')) $('tvHora').textContent = pad(now.getHours()) + ':' + pad(now.getMinutes());
+    if (hasR) {
+      const n = s.routine.items.length;
+      const cur = v && v.idx >= 0 && (t.type === 'emom' || t.type === 'tabata') ? v.idx % n : -1;
+      const nxt = cur >= 0 && v.phase !== 'done' ? (v.phase === 'rest' ? cur : (cur + 1) % n) : (v && v.phase === 'prep' && (t.type === 'emom' || t.type === 'tabata') ? 0 : -1);
+      document.querySelectorAll('#tvMain .r-item').forEach((row, i) => { row.classList.toggle('now', i === cur && v.phase !== 'rest'); row.classList.toggle('nx', i === nxt && i !== cur); });
+      if ($('tvN')) { const it = nxt >= 0 ? s.routine.items[nxt] : null; $('tvN').innerHTML = it && (v.phase === 'rest' || v.phase === 'prep' || v.cue <= 10) ? '<b>' + (v.phase === 'work' ? 'sigue' : 'prepárate') + '</b>' + esc(exName(it)).toUpperCase() : ''; }
+    } else if ($('tvN')) $('tvN').innerHTML = '';
+    if ($('tvC')) $('tvC').textContent = v && typeof s.count === 'number' && (t.type === 'amrap' || t.type === 'fortime') ? s.count + (s.count === 1 ? ' RONDA' : ' RONDAS') : '';
+    const av = s.aviso || '';
+    const solo = !v && !hasR;
+    const avKey = av + '|' + solo;
+    if (avKey !== tvAvKey) {
+      tvAvKey = avKey;
+      $('tvAviso').innerHTML = av ? '<div class="tv-aviso' + (solo ? ' solo' : '') + '"><span class="tag cond">AVISO</span><span class="txt cond">' + esc(av) + '</span></div>' : '';
+      $('tvMain').style.flex = (solo && av) ? '0 0 6vh' : '1';
+      Object.assign($('tvAviso').style, { flex: (solo && av) ? '1' : '0 0 auto', display: 'flex', flexDirection: 'column', justifyContent: 'center' });
+    }
+    cueSound(v, t ? t.type + t.startId : '');
+  }
+
+  // ---------------- CONTROL: timer ----------------
+  const DEF = { amrap: { total: 12 }, emom: { every: 60, rounds: 10 }, fortime: { total: 15 }, tabata: { work: 20, rest: 10, rounds: 8 } };
+  let sel = 'amrap';
+  const FIELDS = {
+    amrap: [['total', 'Minutos', 1, 90]],
+    emom: [['every', 'Cada (seg)', 10, 600], ['rounds', 'Rondas', 1, 60]],
+    fortime: [['total', 'Tiempo tope (min)', 1, 90]],
+    tabata: [['work', 'Trabajo (seg)', 5, 300], ['rest', 'Descanso (seg)', 0, 300], ['rounds', 'Rondas', 1, 40]]
+  };
+  function drawFields() {
+    let saved = null; try { saved = JSON.parse(store.get('rxt-def-' + sel) || 'null'); } catch (e) {}
+    saved = saved || DEF[sel];
+    $('fields').innerHTML = FIELDS[sel].map(([k, l, mn, mx]) => '<label>' + l + '<input type="number" inputmode="numeric" data-k="' + k + '" min="' + mn + '" max="' + mx + '" value="' + (saved[k] ?? DEF[sel][k]) + '"></label>').join('');
+  }
+  function readTimer() {
+    const t = { type: sel, label: $('fLabel').value.trim().slice(0, 40) };
+    const keep = {};
+    $('fields').querySelectorAll('input').forEach(i => {
+      const [k, , mn, mx] = FIELDS[sel].find(f => f[0] === i.dataset.k);
+      let n = Math.round(Number(i.value)); if (!isFinite(n)) n = DEF[sel][k]; n = Math.min(mx, Math.max(mn, n));
+      keep[k] = n; t[k] = n;
+    });
+    store.set('rxt-def-' + sel, JSON.stringify(keep));
+    if (t.type === 'amrap' || t.type === 'fortime') t.total = t.total * 60;
+    return t;
+  }
+  function curElapsedMs() { const t = state.timer; return t ? t.elapsed + (t.running ? Date.now() - changedAt : 0) : 0; }
+  function snap() { // fija el tiempo corrido antes de cualquier cambio
+    if (state.timer && state.timer.running) state = { ...state, timer: { ...state.timer, elapsed: curElapsedMs() } };
+    changedAt = Date.now();
+  }
+  function commit() { touched = true; changedAt = Date.now(); publish(); renderCtl(); if (mode === 'tele') renderTv(); }
+  function start() { snap(); const t = readTimer(); t.running = true; t.elapsed = 0; t.startId = Date.now().toString(36); state = { ...state, timer: t, count: (t.type === 'amrap' || t.type === 'fortime') ? 0 : null }; commit(); }
+  function pauseResume() { const t = state.timer; if (!t) return; snap(); state = { ...state, timer: { ...state.timer, running: !t.running } }; commit(); }
+  function stop() { snap(); state = { ...state, timer: null, count: null }; commit(); }
+  function bump(d) { if (typeof state.count !== 'number') return; snap(); state = { ...state, count: Math.max(0, state.count + d) }; commit(); }
+  function setAviso(txt) { snap(); state = { ...state, aviso: txt ? txt.slice(0, 120) : null }; commit(); }
+
+  // ---------------- CONTROL: rutina ----------------
+  const EXAMPLE = { title: 'WOD del día', items: [{ ex: 'burpee', reps: '10' }, { ex: 'sentadilla', reps: '15' }, { ex: 'lagartija', reps: '10' }, { ex: 'mountain_climber', reps: '20' }] };
+  let draft; try { draft = JSON.parse(store.get('rxt-draft') || 'null'); } catch (e) { draft = null; }
+  if (!draft || !Array.isArray(draft.items)) draft = JSON.parse(JSON.stringify(EXAMPLE));
+  function drawItems() {
+    $('rTitle').value = draft.title || '';
+    $('rItems').innerHTML = draft.items.map((it, i) =>
+      '<div class="r-row" data-i="' + i + '"><span class="fh"></span><button class="exbtn" data-a="pick">' + esc(FIG.name(it.ex)) + '<i>▾</i></button><input data-f="reps" maxlength="12" placeholder="Reps" value="' + esc(it.reps || '') + '">' +
+      (it.ex === 'otro' ? '<input class="nm" data-f="name" maxlength="30" placeholder="Nombre del ejercicio" value="' + esc(it.name || '') + '">' : '') +
+      '<div class="acts"><button data-a="up" aria-label="Subir">▲</button><button data-a="down" aria-label="Bajar">▼</button><button data-a="del" aria-label="Quitar">✕ Quitar</button></div></div>').join('');
+    $('rItems').querySelectorAll('.r-row').forEach((row, i) => { mountFig(row.querySelector('.fh'), draft.items[i].ex); });
+    $('rAdd').disabled = draft.items.length >= 10;
+  }
+  let pushT = null;
+  function draftChanged(redraw) {
+    store.set('rxt-draft', JSON.stringify(draft));
+    if (redraw) drawItems();
+    if (state.routine) { clearTimeout(pushT); pushT = setTimeout(() => showRoutine(), 500); }
+  }
+  function cleanRoutine(r) {
+    return { title: String(r.title || '').slice(0, 40), items: (r.items || []).slice(0, 10).map(it => ({ ex: EXIDS.includes(it.ex) ? it.ex : 'otro', reps: String(it.reps || '').slice(0, 12), name: it.ex === 'otro' ? String(it.name || '').slice(0, 30) : '' })) };
+  }
+  function showRoutine() { snap(); state = { ...state, routine: draft.items.length ? cleanRoutine(draft) : null }; commit(); }
+  function hideRoutine() { snap(); state = { ...state, routine: null }; commit(); }
+  function savedList() { try { return JSON.parse(store.get('rxt-saved') || '[]'); } catch (e) { return []; } }
+  function drawSaved() {
+    const l = savedList();
+    $('rSaved').innerHTML = l.length ? l.map((r, i) => '<span data-i="' + i + '"><b data-a="load">' + esc(r.title || 'Rutina') + '</b><button data-a="rm" aria-label="Borrar">✕</button></span>').join('') : '<p class="hint">Aún no hay rutinas guardadas.</p>';
+  }
+
+  function renderCtl() {
+    const t = state.timer;
+    const v = t ? view(t, elapsedOf(t, changedAt)) : null;
+    $('pvK').textContent = v ? v.kicker : 'LISTO';
+    $('pvB').textContent = v ? v.big : '00:00';
+    $('pvS').textContent = v ? (v.sub + (t.running || v.phase === 'done' ? '' : ' · EN PAUSA')) : ' ';
+    $('bPause').disabled = !t || (v && v.phase === 'done');
+    $('bStop').disabled = !t;
+    $('bPause').textContent = t && !t.running ? 'REANUDAR' : 'PAUSAR';
+    $('bStart').textContent = t ? 'REINICIAR' : 'INICIAR';
+    $('cntBox').classList.toggle('hide', typeof state.count !== 'number');
+    if (typeof state.count === 'number') $('cntN').textContent = state.count + (state.count === 1 ? ' RONDA' : ' RONDAS');
+    $('onair').innerHTML = 'En la tele: <b>' + (state.aviso ? esc(state.aviso) : 'sin aviso') + '</b>';
+    $('rOnair').innerHTML = 'En la tele: <b>' + (state.routine ? esc(state.routine.title || 'Rutina') + ' · ' + state.routine.items.length + ' ejercicios' : 'sin rutina') + '</b>';
+    $('rShow').textContent = state.routine ? 'ACTUALIZAR EN TELE' : 'MOSTRAR EN TELE';
+  }
+
+  // ---------------- conexión en vivo (MQTT público por WebSocket) ----------------
+  const cleanSala = x => String(x || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+  const newSala = () => { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; const r = (window.crypto && crypto.getRandomValues) ? crypto.getRandomValues(new Uint32Array(6)) : Array.from({ length: 6 }, () => Math.random() * 1e9); for (let i = 0; i < 6; i++) s += a[r[i] % a.length]; return s; };
+  let SALA = cleanSala(new URLSearchParams(location.search).get('sala') || store.get('rxt-sala'));
+  let TOPIC = 'roxet-training-club/v3/' + SALA;
+  function setSala(x) { SALA = cleanSala(x); if ($('ctl')) $('ctl').classList.toggle('nocode', !SALA); store.set('rxt-sala', SALA); TOPIC = 'roxet-training-club/v3/' + SALA; if (client) { try { client.end(true); } catch (e) {} client = null; online = false; } if (SALA) connect(); if ($('salaCode')) $('salaCode').textContent = SALA || '------'; }
+  const BROKER = 'wss://broker.hivemq.com:8884/mqtt';
+  let client = null, online = false, lastTv = 0, lastSent = 0;
+  function publish() {
+    if (!client || !online || mode !== 'control') return;
+    lastSent = Date.now();
+    client.publish(TOPIC + '/estado', JSON.stringify({ state, sentAt: changedAt }), { retain: true, qos: 1 });
+  }
+  function sanitize(s) {
+    const out = { v: 2, timer: null, aviso: null, routine: null, count: null };
+    if (!s || typeof s !== 'object') return out;
+    if (typeof s.aviso === 'string') out.aviso = s.aviso.slice(0, 120);
+    if (typeof s.count === 'number' && isFinite(s.count)) out.count = Math.max(0, Math.min(999, Math.round(s.count)));
+    if (s.routine && typeof s.routine === 'object' && Array.isArray(s.routine.items)) out.routine = cleanRoutine(s.routine);
+    const t = s.timer;
+    if (t && typeof t === 'object' && ['amrap', 'emom', 'fortime', 'tabata'].includes(t.type)) {
+      const num = (x, d) => (typeof x === 'number' && isFinite(x) ? x : d);
+      out.timer = { type: t.type, label: typeof t.label === 'string' ? t.label.slice(0, 40) : '', total: num(t.total, 600), every: Math.max(1, num(t.every, 60)), rounds: Math.max(1, num(t.rounds, 1)), work: Math.max(1, num(t.work, 20)), rest: Math.max(0, num(t.rest, 10)), running: !!t.running, elapsed: num(t.elapsed, 0), startId: String(t.startId || '') };
+    }
+    return out;
+  }
+  function onMessage(topic, payload) {
+    let msg; try { msg = JSON.parse(payload.toString()); } catch (e) { return; }
+    if (topic === TOPIC + '/tele') { lastTv = Date.now(); statusCtl(); return; }
+    if (topic !== TOPIC + '/estado' || !msg || typeof msg !== 'object') return;
+    const at = typeof msg.sentAt === 'number' ? Math.min(msg.sentAt, Date.now()) : Date.now();
+    if (mode === 'tele') {
+      remote = { state: sanitize(msg.state), at };
+    } else if (mode === 'control' && (!touched || (at > changedAt + 50 && Date.now() - lastSent > 1500))) {
+      // otro control cambió algo (o recargaste la página): tomar ese estado
+      state = sanitize(msg.state); changedAt = at; renderCtl();
+    }
+  }
+  function statusCtl() {
+    if (mode === 'tele') { $('tvDot').classList.toggle('on', online); return; }
+    if (mode !== 'control') return;
+    const tv = Date.now() - lastTv < 12000;
+    $('ctlStatus').classList.toggle('on', online && tv);
+    $('ctlStatus').querySelector('span').textContent = !SALA ? 'Falta el código de la tele' : !online ? 'Conectando…' : tv ? 'Tele conectada' : 'Tele no conectada';
+  }
+  let beat = null;
+  function connect() {
+    if (!SALA) return;
+    if (typeof mqtt === 'undefined') { if (mode === 'control') $('ctlStatus').querySelector('span').textContent = 'Sin conexión en vivo'; return; }
+    client = mqtt.connect(BROKER, { clientId: 'rxt_' + Math.random().toString(16).slice(2, 10), keepalive: 30, reconnectPeriod: 3000, clean: true });
+    client.on('connect', () => { online = true; client.subscribe([TOPIC + '/estado', TOPIC + '/tele'], { qos: 1 }); statusCtl(); });
+    client.on('close', () => { online = false; statusCtl(); });
+    client.on('offline', () => { online = false; statusCtl(); });
+    client.on('message', onMessage);
+    if (!beat) beat = setInterval(() => { if (mode === 'tele' && online && client) client.publish(TOPIC + '/tele', JSON.stringify({ at: Date.now() })); statusCtl(); }, 4000);
+  }
+  function applyPresence() { if (mode === 'control' && online && !remoteSeeded) { remoteSeeded = true; } }
+  let remoteSeeded = false;
+
+  // ---------------- modos ----------------
+  function setMode(m) {
+    mode = m; if (m) store.set('rxt-mode', m);
+    if (!m) store.set('rxt-mode', '');
+    try { history.replaceState(null, '', m ? '#' + m : location.pathname + location.search); } catch (e) {}
+    $('chooser').classList.toggle('hide', !!m);
+    $('tv').classList.toggle('hide', m !== 'tele');
+    $('ctl').classList.toggle('hide', m !== 'control');
+    if (m === 'control') { $('salaCode').textContent = SALA || '------'; $('ctl').classList.toggle('nocode', !SALA); statusCtl(); drawFields(); drawItems(); drawSaved(); renderCtl(); }
+    if (m === 'tele') { if (!SALA) setSala(newSala()); showTvCode(); $('tvTapTxt').textContent = 'En el celular del coach: abre la app, elige CONTROL y escribe este código. Luego toca ACTIVAR.'; }
+    if (m === 'tele') { tvKey = ''; tvAvKey = ''; renderTv(); }
+    applyPresence();
+  }
+
+  document.querySelectorAll('.choice').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+  $('tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; sel = b.dataset.t; document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('sel', x === b)); drawFields(); };
+  $('bStart').onclick = start;
+  $('bPause').onclick = pauseResume;
+  $('bStop').onclick = stop;
+  $('bAviso').onclick = () => { const v = $('fAviso').value.trim(); if (v) setAviso(v); };
+  $('bQuitar').onclick = () => setAviso(null);
+  $('chips').onclick = e => { const b = e.target.closest('button'); if (b) $('fAviso').value = b.textContent; };
+  $('rTitle').oninput = () => { draft.title = $('rTitle').value; draftChanged(false); };
+  $('rItems').addEventListener('input', e => {
+    const row = e.target.closest('.r-row'); if (!row) return; const i = +row.dataset.i, f = e.target.dataset.f;
+    if (f === 'reps' || f === 'name') { draft.items[i][f] = e.target.value; draftChanged(false); }
+  });
+  $('rItems').addEventListener('change', e => {
+    const row = e.target.closest('.r-row'); if (!row || e.target.dataset.f !== 'ex') return; const i = +row.dataset.i;
+    draft.items[i].ex = e.target.value; draftChanged(true);
+  });
+  $('rItems').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; const i = +b.closest('.r-row').dataset.i, it = draft.items;
+    if (b.dataset.a === 'pick') { openPicker(i); return; }
+    if (b.dataset.a === 'del') it.splice(i, 1);
+    if (b.dataset.a === 'up' && i > 0) [it[i - 1], it[i]] = [it[i], it[i - 1]];
+    if (b.dataset.a === 'down' && i < it.length - 1) [it[i + 1], it[i]] = [it[i], it[i + 1]];
+    draftChanged(true);
+  });
+  // ---- selector de ejercicios (buscador) ----
+  let pickI = -1, pickCat = 'Todos';
+  const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const ALL = FIG.list.map((e, i) => Object.assign({ k: norm(e.n), o: (e.id === 'otro' ? 99 : FIG.cats.indexOf(e.c)) * 1000 + i }, e)).sort((x, y) => x.o - y.o);
+  function drawPicker() {
+    const q = norm($('pkQ').value.trim());
+    $('pkCats').innerHTML = ['Todos'].concat(FIG.cats).map(c => '<button class="' + (c === pickCat ? 'sel' : '') + '" data-c="' + esc(c) + '">' + esc(c) + '</button>').join('');
+    const words = q.split(/\s+/).filter(Boolean);
+    const res = ALL.filter(e => (pickCat === 'Todos' || e.c === pickCat || e.id === 'otro') && words.every(w => e.k.includes(w)));
+    const cur = pickI >= 0 && draft.items[pickI] ? draft.items[pickI].ex : '';
+    let html = '', last = '';
+    res.forEach(e => { const c = e.id === 'otro' ? 'Personalizado' : e.c; if (c !== last && !q) { html += '<h4>' + esc(c) + '</h4>'; last = c; } html += '<button data-id="' + e.id + '" class="' + (e.id === cur ? 'on' : '') + '">' + esc(e.n) + (q ? '<small>' + esc(e.c) + '</small>' : '') + '</button>'; });
+    $('pkList').innerHTML = html || '<p class="hint">No encontré ese ejercicio. Elige "Otro ejercicio" y escríbelo.</p>';
+    $('pkN').textContent = (res.length - (res.some(e => e.id === 'otro') ? 1 : 0)) + ' ejercicios';
+  }
+  function openPicker(i) { pickI = i; $('pkQ').value = ''; pickCat = 'Todos'; drawPicker(); $('picker').classList.remove('hide'); document.body.style.overflow = 'hidden'; $('pkList').scrollTop = 0; }
+  function closePicker() { $('picker').classList.add('hide'); document.body.style.overflow = ''; }
+  $('pkQ').oninput = drawPicker;
+  $('pkCats').onclick = e => { const b = e.target.closest('button'); if (!b) return; pickCat = b.dataset.c; drawPicker(); $('pkList').scrollTop = 0; };
+  $('pkList').onclick = e => { const b = e.target.closest('button[data-id]'); if (!b || !draft.items[pickI]) return; draft.items[pickI].ex = b.dataset.id; closePicker(); draftChanged(true); };
+  $('pkClose').onclick = closePicker;
+  $('picker').onclick = e => { if (e.target.id === 'picker') closePicker(); };
+  $('rAdd').onclick = () => { if (draft.items.length < 10) { draft.items.push({ ex: 'sentadilla', reps: '10' }); draftChanged(true); } };
+  $('rShow').onclick = showRoutine;
+  $('rHide').onclick = hideRoutine;
+  $('rSave').onclick = () => { const l = savedList().filter(r => r.title !== draft.title); l.unshift(cleanRoutine(draft)); store.set('rxt-saved', JSON.stringify(l.slice(0, 12))); drawSaved(); };
+  $('rSaved').onclick = e => {
+    const b = e.target.closest('[data-a]'); if (!b) return; const i = +b.closest('span').dataset.i, l = savedList();
+    if (b.dataset.a === 'load' && l[i]) { draft = JSON.parse(JSON.stringify(l[i])); draftChanged(true); }
+    if (b.dataset.a === 'rm') { l.splice(i, 1); store.set('rxt-saved', JSON.stringify(l)); drawSaved(); }
+  };
+  $('ctlToTv').onclick = () => setMode('tele');
+  $('tvToCtl').onclick = () => setMode('control');
+  const goBack = () => { try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} setMode(null); };
+  ['ctlBack', 'tvBack', 'tapBack'].forEach(id => $(id).onclick = goBack);
+  $('salaShare').onclick = async () => {
+    if (!SALA) { $('salaMsg').textContent = 'Primero conecta con el código de la tele.'; return; }
+    const txt = 'Control de la tele RXT 📺\nAbre la liga de la app, elige CONTROL y en "Código de la tele" escribe: ' + SALA;
+    try { if (navigator.share) { await navigator.share({ title: 'Control RXT', text: txt }); return; } } catch (e) { return; }
+    try { await navigator.clipboard.writeText(txt); $('salaMsg').innerHTML = '<b>Copiado.</b> Pégalo en WhatsApp al coach.'; } catch (e) { $('salaMsg').innerHTML = 'Código: <b>' + SALA + '</b>. Pásaselo al coach.'; }
+  };
+  $('salaJoinB').onclick = () => { const c = cleanSala($('salaJoin').value); if (c.length < 4) { $('salaJoin').focus(); return; } setSala(c); $('salaJoin').value = ''; $('salaMsg').innerHTML = 'Listo, conectado a la tele <b>' + c + '</b>.'; statusCtl(); };
+  function showTvCode() { $('tapCode').textContent = SALA; $('tvSalaTag').innerHTML = '<small>código</small>' + SALA; }
+  let newAsk = 0;
+  $('tvCode').onclick = () => { if (Date.now() - newAsk > 4000) { newAsk = Date.now(); $('tvCode').textContent = 'Toca otra vez: los coaches tendrán que poner el código nuevo'; setTimeout(() => $('tvCode').textContent = 'Nuevo código', 4000); return; } newAsk = 0; setSala(newSala()); showTvCode(); $('tvCode').textContent = 'Nuevo código'; $('tvTap').classList.remove('hide'); };
+  $('bPlus').onclick = () => bump(1);
+  $('bMinus').onclick = () => bump(-1);
+  $('tvStart').onclick = () => {
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); beep(660, 0.12); } catch (e) {}
+    try { const d = document.documentElement; (d.requestFullscreen || d.webkitRequestFullscreen || (() => {})).call(d); } catch (e) {}
+    $('tvTap').classList.add('hide');
+  };
+
+  // arranque
+  const h = (location.hash || '').replace('#', '');
+  const saved = store.get('rxt-mode');
+  setMode(h === 'tele' || h === 'control' ? h : (saved === 'tele' || saved === 'control' ? saved : null));
+  setInterval(() => { if (mode === 'tele') renderTv(); else if (mode === 'control') renderCtl(); }, 200);
+  requestAnimationFrame(animate);
+  connect();
+})();
+
+</script>
+<script>
+(function () {
+  var cv = document.getElementById('amb'); if (!cv || !cv.getContext) return;
+  var c = cv.getContext('2d'), W = cv.width, H = cv.height, tv = document.getElementById('tv');
+  var PAL = { idle: ['#1D3FD8', '#13274F', '#DC2626', '#0E7490'], work: ['#DC2626', '#F97316', '#BE123C', '#7C2D12'],
+              rest: ['#2563EB', '#06B6D4', '#1B3FD0', '#0F766E'], done: ['#DC2626', '#FCD34D', '#F97316', '#BE123C'] };
+  var quieto = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches, antes = 0, modoAntes = '';
+  function modo() { if (!tv || tv.classList.contains('hide')) return 'idle';
+    return tv.classList.contains('done') ? 'done' : tv.classList.contains('rest') ? 'rest' : tv.classList.contains('work') ? 'work' : 'idle'; }
+  function pinta(ts) {
+    var m = modo();
+    if (ts - antes >= 90 || m !== modoAntes) { antes = ts; modoAntes = m;
+      var t = quieto ? 7 : ts / 1000, p = PAL[m];
+      c.globalCompositeOperation = 'source-over'; c.fillStyle = '#050505'; c.fillRect(0, 0, W, H);
+      c.globalCompositeOperation = 'lighter';
+      for (var i = 0; i < 4; i++) {
+        var x = W * (0.5 + 0.44 * Math.sin(t * 0.07 * (i + 1) + i * 1.7)), y = H * (0.5 + 0.44 * Math.cos(t * 0.06 * (i + 1) + i * 2.3));
+        var r = H * (0.62 + 0.12 * Math.sin(t * 0.13 + i)), g = c.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, p[i] + 'A6'); g.addColorStop(1, p[i] + '00'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+      } }
+    requestAnimationFrame(pinta);
+  }
+  requestAnimationFrame(pinta);
+})();
+</script>
+</body>
+</html>
