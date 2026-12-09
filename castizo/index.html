@@ -184,34 +184,6 @@ label.lab{font-size:13px;font-weight:600;color:var(--gris);display:block;margin-
 <div class="app">
   <div class="demo">Vista previa de <b>Supernova</b> · los números son de ejemplo</div>
 
-  <!-- LOGIN -->
-  <section class="screen login" id="s-login">
-    <div class="cielo">
-      <span class="cuete" style="left:-30px;top:20px"></span>
-      <span class="cuete" style="right:-40px;top:90px;transform:scale(.8)"></span>
-      <div class="sello">C</div>
-      <span class="kicker" style="color:#CFC4F2">Grupo Castizo · Coatepec</span>
-      <h1>Panel del grupo</h1>
-      <span class="script">¡Qué bien sabe celebrar!</span>
-    </div>
-    <div class="picado" style="--c:#F5B700;margin-top:-22px;position:relative"></div>
-    <form class="card form" id="f-login" novalidate>
-      <div>
-        <span class="lab">¿Quién entra?</span>
-        <div class="quien" id="quien">
-          <button type="button" class="sel" data-q="Jaime"><b>Jaime</b>Hernández Mercado</button>
-          <button type="button" data-q="Rodolfo"><b>Rodolfo</b>Hernández Mercado</button>
-        </div>
-      </div>
-      <div>
-        <label class="lab" for="l-pass">Contraseña</label>
-        <input class="inp" id="l-pass" type="password" placeholder="Cualquiera en la vista previa" autocomplete="current-password">
-      </div>
-      <button class="btn" type="submit">Entrar</button>
-    </form>
-    <p class="pie">Conectado con la app de tu contador, <b>Sol-EMP</b></p>
-  </section>
-
   <!-- INICIO -->
   <section class="screen" id="s-inicio">
     <div class="top">
@@ -219,7 +191,7 @@ label.lab{font-size:13px;font-weight:600;color:var(--gris);display:block;margin-
         <span class="kicker" id="saludo-fecha">Diciembre</span>
         <h1 id="saludo">Hola</h1>
       </div>
-      <div class="avatar" id="avatar">J</div>
+      <div class="avatar" id="avatar">C</div>
     </div>
 
     <div class="hero">
@@ -268,7 +240,7 @@ label.lab{font-size:13px;font-weight:600;color:var(--gris);display:block;margin-
 
     <div class="sec">
       <label class="lab" for="c-rfc" style="margin:0">¿A nombre de quién?</label>
-      <select class="inp" id="c-rfc"><option>Jaime Hernández Mercado</option><option>Rodolfo Hernández Mercado</option></select>
+      <select class="inp" id="c-rfc"><option>Contribuyente 1</option><option>Contribuyente 2</option></select>
     </div>
 
     <div id="b-venta">
@@ -364,7 +336,7 @@ const PROD=[
 ];
 const CAN=[{id:'may',n:'Mayoreo',c:'#F5B700'},{id:'lin',n:'Tienda en línea',c:'#FF8FA3'},{id:'fs',n:'Food service',c:'#8FD3A8'},{id:'mos',n:'Mostrador',c:'#CFC4F2'}];
 const TIPOS=['Materia prima','Empaque','Gasolina','Nómina','Servicios','Otro'];
-const RFC=['Jaime Hernández Mercado','Rodolfo Hernández Mercado'];
+const RFC=['Contribuyente 1','Contribuyente 2'];
 
 function semilla(){
   const m=[];let k=7;
@@ -377,30 +349,25 @@ function semilla(){
   return m;
 }
 let DB;
-try{DB=JSON.parse(localStorage.getItem('castizo-demo')||'null')}catch(e){DB=null}
+try{DB=JSON.parse(localStorage.getItem('castizo-demo-2')||'null')}catch(e){DB=null}
 if(!DB)DB={movs:semilla(),stock:Object.fromEntries(PROD.map(p=>[p.id,p.s]))};
-const guarda=()=>{try{localStorage.setItem('castizo-demo',JSON.stringify(DB))}catch(e){}};
+const guarda=()=>{try{localStorage.setItem('castizo-demo-2',JSON.stringify(DB))}catch(e){}};
 const HOY=9;
-let usuario='Jaime', modo='venta', canal='may', tipo=TIPOS[0], carrito={}, filtro='Todos';
+let modo='venta', canal='may', tipo=TIPOS[0], carrito={}, filtro='Todos';
 
 function toast(t){const e=$('#toast');e.innerHTML=ICO.check+'<span>'+esc(t)+'</span>';e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
 
 function ir(s){
-  if(s==='salir'){$$('.screen').forEach(x=>x.classList.remove('on'));$('#s-login').classList.add('on');$('#tab').classList.add('oculto');return}
-  $$('.screen').forEach(x=>x.classList.toggle('on',x.id==='s-'+s));
+    $$('.screen').forEach(x=>x.classList.toggle('on',x.id==='s-'+s));
   $$('#tab button').forEach(b=>b.classList.toggle('on',b.dataset.ir===s&&!b.classList.contains('gasto')));
   ({inicio:pintaInicio,capturar:pintaCaptura,inventario:pintaInv,cierre:pintaCierre})[s]();
   window.scrollTo({top:0});
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ir]');if(!b)return;if(b.dataset.modo)modo=b.dataset.modo;ir(b.dataset.ir)});
 
-/* login */
-$('#quien').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('#quien button').forEach(x=>x.classList.toggle('sel',x===b));usuario=b.dataset.q});
-$('#f-login').addEventListener('submit',e=>{e.preventDefault();$('#tab').classList.remove('oculto');ir('inicio')});
-
 /* inicio */
 function pintaInicio(){
-  $('#saludo').textContent='Grupo Castizo';$('#avatar').textContent='C';
+  $('#saludo').textContent='Grupo Castizo';
   $('#saludo-fecha').textContent='Miércoles 9 de diciembre';
   const v=DB.movs.filter(m=>m.t==='v'),tot=v.reduce((a,m)=>a+m.monto,0);
   $('#h-total').textContent=mx(tot);$('#h-sub').textContent=v.length+' ventas registradas este mes';
@@ -420,7 +387,7 @@ function pintaInicio(){
 function pintaCaptura(){
   $('#m-venta').classList.toggle('on',modo==='venta');$('#m-gasto').classList.toggle('on',modo==='gasto');
   $('#b-venta').classList.toggle('oculto',modo!=='venta');$('#b-gasto').classList.toggle('oculto',modo!=='gasto');
-  $('#c-rfc').value=RFC[usuario==='Jaime'?0:1];
+  
   $('#canales').innerHTML=CAN.map(c=>'<button class="chip'+(c.id===canal?' on':'')+'" data-canal="'+c.id+'">'+c.n+'</button>').join('');
   $('#tipos').innerHTML=TIPOS.map(t=>'<button class="chip'+(t===tipo?' on':'')+'" data-tipo="'+t+'">'+t+'</button>').join('');
   $('#prods').innerHTML=PROD.map(p=>'<div class="prod"><span class="tono" style="background:'+p.c+'">'+p.n[0]+'</span><div class="t" style="flex:1;min-width:0"><b style="display:block;font-size:14px">'+p.n+'</b><span style="font-size:13px;color:var(--gris)">'+mx(p.p)+' c/u</span></div><div class="step"><button data-menos="'+p.id+'" aria-label="Quitar '+p.n+'">−</button><span>'+(carrito[p.id]||0)+'</span><button data-mas="'+p.id+'" aria-label="Agregar '+p.n+'">+</button></div></div>').join('');
@@ -481,7 +448,7 @@ $('#btn-lote').onclick=()=>{
 function pintaCierre(){
   $('#rfcs').innerHTML=RFC.map(r=>{const m=DB.movs.filter(x=>x.rfc===r),i=m.filter(x=>x.t==='v'),g=m.filter(x=>x.t==='g');
     return '<div class="card rfc"><div class="fila"><b style="font-size:16px">'+r+'</b><span class="badge" style="background:#EEE9FB;color:#3B2A7A">PF · 612</span></div><div class="dos"><div class="ing"><small>Ingresos</small><b>'+mx(i.reduce((a,x)=>a+x.monto,0))+'</b></div><div class="gas"><small>Gastos</small><b>'+mx(g.reduce((a,x)=>a+x.monto,0))+'</b></div></div><span style="font-size:13px;color:var(--gris)">'+i.length+' ventas · '+g.length+' gastos · '+m.filter(x=>!x.fac).length+' sin factura</span></div>'}).join('');
-  $('#movs').innerHTML=DB.movs.slice(-5).reverse().map(m=>'<div class="mov"><div><b>'+esc(m.t==='v'?(CAN.find(c=>c.id===m.canal)||{}).n:m.tipo)+'</b><small>'+esc(m.con)+' · '+m.d+' dic · '+esc(m.rfc.split(' ')[0])+'</small></div><b style="color:'+(m.t==='v'?'#14502F':'#7E1A12')+';white-space:nowrap">'+(m.t==='v'?'+':'−')+mx(m.monto)+'</b></div>').join('');
+  $('#movs').innerHTML=DB.movs.slice(-5).reverse().map(m=>'<div class="mov"><div><b>'+esc(m.t==='v'?(CAN.find(c=>c.id===m.canal)||{}).n:m.tipo)+'</b><small>'+esc(m.con)+' · '+m.d+' dic · '+esc(m.rfc)+'</small></div><b style="color:'+(m.t==='v'?'#14502F':'#7E1A12')+';white-space:nowrap">'+(m.t==='v'?'+':'−')+mx(m.monto)+'</b></div>').join('');
 }
 ir('inicio');
 $('#btn-avisar').onclick=()=>toast('Listo. Le avisamos al contador de Sol-EMP');
