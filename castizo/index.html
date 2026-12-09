@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Castizo · Panel del grupo</title>
+<meta name="theme-color" content="#6B1424">
+<meta name="description" content="Panel de ventas, gastos e inventario de Grupo Castizo, conectado con Sol-EMP.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,800;1,9..144,600&family=Inter:wght@400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+:root{
+  --rojo:#C8102E; --vino:#6B1424; --vino2:#4A0D19; --ama:#F5B700; --ama2:#FFE7A3;
+  --verde:#1F7A4A; --noche:#2A1B5C; --crema:#FBF4EA; --papel:#FFFDF9;
+  --tinta:#2A1712; --gris:#6E5A52; --linea:#EADCCB;
+  --serif:'Fraunces',Georgia,serif; --sans:'Inter',system-ui,sans-serif; --script:'Pacifico',cursive;
+  --sombra:0 1px 2px rgba(74,13,25,.06),0 8px 24px rgba(74,13,25,.08);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--crema);color:var(--tinta);font-family:var(--sans);font-size:15px;line-height:1.45}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{max-width:480px;margin:0 auto;min-height:100vh;position:relative;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.demo{background:var(--noche);color:#E8E0FF;font-size:12px;text-align:center;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;letter-spacing:.02em}
+.demo b{color:var(--ama)}
+.screen{display:none;padding:22px 20px 8px;animation:entra .35s ease}
+.screen.on{display:block}
+@keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.kicker{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gris);font-weight:600}
+h1{font-family:var(--serif);font-weight:800;font-size:32px;line-height:1.1;margin:4px 0 0;color:var(--vino)}
+h2{font-family:var(--serif);font-weight:700;font-size:20px;margin:0;color:var(--tinta)}
+.script{font-family:var(--script);font-weight:400}
+.sec{margin-top:28px;display:flex;flex-direction:column;gap:14px}
+.fila{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.link{background:none;border:0;color:var(--rojo);font-weight:600;font-size:14px;padding:10px 0;min-height:44px}
+.card{background:var(--papel);border:1px solid var(--linea);border-radius:22px;box-shadow:var(--sombra)}
+.pad{padding:18px}
+
+/* papel picado */
+.picado{height:22px;background:
+  radial-gradient(circle at 10px 0,transparent 9px,var(--c,#C8102E) 10px) 0 0/20px 22px repeat-x;opacity:.95}
+
+/* login */
+.login{min-height:calc(100vh - 30px);flex-direction:column;padding:0}
+.login.on{display:flex}
+.cielo{position:relative;background:
+ radial-gradient(circle at 18% 22%,rgba(245,183,0,.55) 0 2px,transparent 3px),
+ radial-gradient(circle at 82% 18%,rgba(255,255,255,.6) 0 2px,transparent 3px),
+ radial-gradient(circle at 70% 60%,rgba(245,183,0,.5) 0 2px,transparent 3px),
+ radial-gradient(circle at 30% 70%,rgba(255,140,170,.55) 0 2px,transparent 3px),
+ radial-gradient(120% 80% at 50% 0%,#3B2A7A 0%,var(--noche) 60%,#1B1040 100%);
+ color:#fff;padding:48px 24px 64px;text-align:center;overflow:hidden}
+.cuete{position:absolute;width:120px;height:120px;border-radius:50%;
+ background:repeating-conic-gradient(from 0deg,rgba(245,183,0,.7) 0 3deg,transparent 3deg 22deg);
+ -webkit-mask:radial-gradient(circle,transparent 18px,#000 20px,#000 56px,transparent 60px);
+ mask:radial-gradient(circle,transparent 18px,#000 20px,#000 56px,transparent 60px);opacity:.55}
+.sello{width:96px;height:96px;margin:0 auto 18px;border-radius:50%;background:var(--rojo);
+ border:4px solid var(--ama);display:flex;align-items:center;justify-content:center;
+ font-family:var(--serif);font-weight:800;font-size:52px;color:#FFF4DC;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.cielo h1{color:#fff;font-size:36px}
+.cielo .script{color:var(--ama);font-size:22px;margin-top:10px;display:block}
+.login .form{margin:-36px 16px 0;position:relative;padding:24px 20px;display:flex;flex-direction:column;gap:16px}
+label.lab{font-size:13px;font-weight:600;color:var(--gris);display:block;margin-bottom:6px}
+.inp{width:100%;height:50px;border:1px solid #DCCBB7;border-radius:14px;background:#fff;padding:0 14px;font-size:16px;outline:none;transition:border .2s,box-shadow .2s}
+.inp:focus{border-color:var(--rojo);box-shadow:0 0 0 4px rgba(200,16,46,.12)}
+.btn{height:54px;border:0;border-radius:16px;background:var(--rojo);color:#fff;font-weight:700;font-size:16px;width:100%;
+ box-shadow:0 6px 16px rgba(200,16,46,.28);transition:transform .1s}
+.btn:active{transform:scale(.98)}
+.btn.vino{background:var(--vino);box-shadow:0 6px 16px rgba(107,20,36,.28)}
+.quien{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quien button{min-height:64px;border-radius:16px;border:1.5px solid #DCCBB7;background:#fff;text-align:left;padding:10px 12px;font-size:13px;color:var(--gris)}
+.quien button b{display:block;color:var(--tinta);font-size:15px}
+.quien button.sel{border-color:var(--rojo);background:#FFF1F1}
+.pie{font-size:12px;color:var(--gris);text-align:center;margin:22px 0 8px}
+
+/* inicio */
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.avatar{width:46px;height:46px;border-radius:50%;background:var(--rojo);border:3px solid var(--ama);color:#FFF4DC;
+ font-family:var(--serif);font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.hero{margin-top:22px;border-radius:26px;overflow:hidden;color:#FFF6EA;
+ background:radial-gradient(140% 90% at 100% 0%,#8E1B30 0%,var(--vino) 45%,var(--vino2) 100%);box-shadow:0 14px 30px rgba(74,13,25,.3)}
+.hero .in{padding:20px 20px 18px}
+.chip-mes{background:var(--ama);color:#3A2400;font-weight:700;font-size:12px;padding:5px 11px;border-radius:20px}
+.monto{font-family:var(--serif);font-weight:800;font-size:44px;letter-spacing:-.02em;margin:8px 0 2px}
+.sub{font-size:13px;color:#F2CFC0}
+.barra{display:flex;height:10px;border-radius:6px;overflow:hidden;margin:16px 0 12px;background:rgba(255,255,255,.15)}
+.barra span{display:block;height:100%}
+.leyenda{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12px;color:#F7DDD2}
+.leyenda i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px}
+.semana{display:flex;align-items:flex-end;gap:8px;height:120px;padding-top:6px}
+.semana .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.semana .b{width:100%;border-radius:8px 8px 4px 4px;background:#F1D9C4;min-height:6px;transition:height .5s}
+.semana .b.hoy{background:linear-gradient(180deg,var(--ama),#E39B00)}
+.semana span{font-size:11px;color:var(--gris);font-weight:600}
+.accesos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.acceso{border:0;text-align:left;border-radius:20px;padding:16px;min-height:120px;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.acceso b{font-family:var(--serif);font-size:18px;display:block}
+.acceso small{font-size:12px;opacity:.85}
+.acceso.a1{background:var(--rojo);color:#fff;box-shadow:0 8px 18px rgba(200,16,46,.25)}
+.acceso.a2{background:#E7F2EA;color:#123F27;border:1px solid #CFE3D5}
+.ico{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.2)}
+.a2 .ico{background:#fff}
+.lista .it{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid #F1E6D8}
+.lista .it:last-child{border-bottom:0}
+.punto{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.it .t{flex:1;min-width:0}
+.it .t b{display:block;font-size:15px}
+.it .t span{font-size:13px;color:var(--gris)}
+
+/* capturar */
+.seg{background:#EFE2D2;border-radius:16px;padding:4px;display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:20px}
+.seg button{height:46px;border:0;border-radius:12px;background:transparent;font-weight:600;color:var(--gris)}
+.seg button.on{background:#fff;color:var(--vino);font-weight:700;box-shadow:0 2px 6px rgba(74,13,25,.12)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:42px;padding:0 15px;border-radius:21px;border:1.5px solid #DCCBB7;background:#fff;font-size:14px;font-weight:500}
+.chip.on{background:var(--vino);border-color:var(--vino);color:#fff;font-weight:600}
+.prod{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #F1E6D8}
+.prod:last-child{border-bottom:0}
+.tono{width:44px;height:44px;border-radius:14px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:800;color:#fff;font-size:17px}
+.step{display:flex;align-items:center;gap:4px;background:#F6EDE2;border-radius:14px;padding:3px}
+.step button{width:38px;height:38px;border:0;border-radius:11px;background:#fff;font-size:20px;font-weight:600;color:var(--vino);line-height:1}
+.step span{min-width:28px;text-align:center;font-weight:700}
+.toggle{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;min-height:56px}
+.sw{position:relative;width:52px;height:30px;flex-shrink:0}
+.sw input{opacity:0;width:100%;height:100%;margin:0;position:absolute;cursor:pointer;z-index:1}
+.sw i{position:absolute;inset:0;border-radius:20px;background:#D9C8B5;transition:.2s}
+.sw i:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw input:checked+i{background:var(--verde)}
+.sw input:checked+i:after{left:25px}
+.total{display:flex;justify-content:space-between;align-items:baseline;padding:4px 4px 0}
+.total strong{font-family:var(--serif);font-weight:800;font-size:34px;color:var(--vino)}
+.foto{width:100%;min-height:150px;border:2px dashed #D3BFA8;border-radius:22px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--gris);position:relative;overflow:hidden}
+.foto input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.err{color:#B3121F;font-size:13px;font-weight:600;min-height:18px}
+
+/* inventario */
+.resumen{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}
+.resumen .card{padding:14px 12px;border-radius:18px}
+.resumen small{font-size:11px;color:var(--gris);display:block}
+.resumen b{font-family:var(--serif);font-size:24px;font-weight:800}
+.resumen .alerta{background:#FFF1E2;border-color:#F4CDA6}
+.resumen .alerta b{color:#B3410E}
+.stock{height:6px;border-radius:4px;background:#F1E6D8;overflow:hidden;margin-top:8px}
+.stock i{display:block;height:100%;border-radius:4px}
+.badge{font-size:11px;font-weight:700;padding:4px 9px;border-radius:20px;white-space:nowrap}
+.inv .it{padding:16px 0}
+
+/* cierre */
+.pasos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pasos div{display:flex;flex-direction:column;gap:8px;font-size:11px;color:var(--gris);font-weight:600}
+.pasos i{height:7px;border-radius:4px;background:#EADCCB}
+.pasos .ok i{background:var(--verde)}.pasos .ya i{background:var(--ama)}.pasos .ya{color:var(--tinta)}
+.rfc{padding:18px;display:flex;flex-direction:column;gap:14px}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dos div{border-radius:14px;padding:12px}
+.dos small{display:block;font-size:12px;font-weight:600}
+.dos b{font-family:var(--serif);font-size:21px;font-weight:800}
+.ing{background:#E9F4EC;color:#14502F}.gas{background:#FBEDEB;color:#7E1A12}
+.mov{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #F1E6D8;font-size:14px}
+.mov:last-child{border-bottom:0}
+.mov small{display:block;color:var(--gris);font-size:12px}
+
+/* tabbar */
+.tab{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;background:rgba(255,253,249,.96);
+ backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--linea);
+ display:grid;grid-template-columns:repeat(5,1fr);align-items:center;padding:6px 6px calc(8px + env(safe-area-inset-bottom));z-index:5}
+.tab button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:#8A766D;min-height:52px;justify-content:center}
+.tab button.on{color:var(--rojo)}
+.tab .mas{width:58px;height:58px;border-radius:50%;background:var(--rojo);color:#fff;margin:-30px auto 0;border:4px solid var(--crema);box-shadow:0 8px 18px rgba(200,16,46,.35)}
+.oculto{display:none!important}
+.toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--noche);color:#fff;padding:14px 18px;border-radius:16px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.3s;width:calc(100% - 40px);max-width:440px;z-index:9;display:flex;gap:10px;align-items:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.hoja{position:fixed;inset:0;background:rgba(30,10,15,.45);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.hoja .card{width:100%;max-width:480px;border-radius:26px 26px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px;animation:sube .3s ease}
+@keyframes sube{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="demo">Vista previa de <b>Supernova</b> · los números son de ejemplo</div>
+
+  <!-- LOGIN -->
+  <section class="screen on login" id="s-login">
+    <div class="cielo">
+      <span class="cuete" style="left:-30px;top:20px"></span>
+      <span class="cuete" style="right:-40px;top:90px;transform:scale(.8)"></span>
+      <div class="sello">C</div>
+      <span class="kicker" style="color:#CFC4F2">Grupo Castizo · Coatepec</span>
+      <h1>Panel del grupo</h1>
+      <span class="script">¡Qué bien sabe celebrar!</span>
+    </div>
+    <div class="picado" style="--c:#F5B700;margin-top:-22px;position:relative"></div>
+    <form class="card form" id="f-login" novalidate>
+      <div>
+        <span class="lab">¿Quién entra?</span>
+        <div class="quien" id="quien">
+          <button type="button" class="sel" data-q="Jaime"><b>Jaime</b>Hernández Mercado</button>
+          <button type="button" data-q="Rodolfo"><b>Rodolfo</b>Hernández Mercado</button>
+        </div>
+      </div>
+      <div>
+        <label class="lab" for="l-pass">Contraseña</label>
+        <input class="inp" id="l-pass" type="password" placeholder="Cualquiera en la vista previa" autocomplete="current-password">
+      </div>
+      <button class="btn" type="submit">Entrar</button>
+    </form>
+    <p class="pie">Conectado con la app de tu contador, <b>Sol-EMP</b></p>
+  </section>
+
+  <!-- INICIO -->
+  <section class="screen" id="s-inicio">
+    <div class="top">
+      <div>
+        <span class="kicker" id="saludo-fecha">Diciembre</span>
+        <h1 id="saludo">Hola</h1>
+      </div>
+      <div class="avatar" id="avatar">J</div>
+    </div>
+
+    <div class="hero">
+      <div class="picado" style="--c:#C8102E;height:16px;background-size:16px 16px;background-image:radial-gradient(circle at 8px 0,transparent 7px,#F5B700 8px)"></div>
+      <div class="in">
+        <div class="fila"><span class="sub">Ventas de diciembre · todo el grupo</span><span class="chip-mes">Mes abierto</span></div>
+        <div class="monto" id="h-total">$0</div>
+        <div class="sub" id="h-sub"></div>
+        <div class="barra" id="h-barra"></div>
+        <div class="leyenda" id="h-ley"></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="accesos">
+        <button class="acceso a1" data-ir="capturar" data-modo="venta">
+          <span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
+          <span><b>Nueva venta</b><small>Mayoreo, tienda o mostrador</small></span>
+        </button>
+        <button class="acceso a2" data-ir="capturar" data-modo="gasto">
+          <span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F7A4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
+          <span><b>Subir gasto</b><small>Foto del ticket o factura</small></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="fila"><h2>Esta semana</h2><span class="kicker" id="sem-total"></span></div>
+      <div class="card pad"><div class="semana" id="semana"></div></div>
+    </div>
+
+    <div class="sec">
+      <div class="fila"><h2>Pendientes</h2><button class="link" data-ir="inventario">Inventario</button></div>
+      <div class="card" style="padding:4px 18px"><div class="lista" id="pend"></div></div>
+    </div>
+  </section>
+
+  <!-- CAPTURAR -->
+  <section class="screen" id="s-capturar">
+    <span class="kicker">Se guarda directo en Sol-EMP</span>
+    <h1>Capturar</h1>
+    <div class="seg" role="tablist">
+      <button id="m-venta" class="on" role="tab">Venta</button>
+      <button id="m-gasto" role="tab">Gasto o compra</button>
+    </div>
+
+    <div class="sec">
+      <label class="lab" for="c-rfc" style="margin:0">¿A nombre de quién?</label>
+      <select class="inp" id="c-rfc"><option>Jaime Hernández Mercado</option><option>Rodolfo Hernández Mercado</option></select>
+    </div>
+
+    <div id="b-venta">
+      <div class="sec"><h2>Canal</h2><div class="chips" id="canales"></div></div>
+      <div class="sec"><h2>Productos</h2><div class="card" style="padding:4px 16px" id="prods"></div></div>
+    </div>
+
+    <div id="b-gasto" class="oculto">
+      <div class="sec">
+        <label class="foto" id="foto">
+          <input type="file" accept="image/*,.xml,.pdf" id="g-file" aria-label="Foto del ticket o factura">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#1F7A4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+          <b style="color:var(--tinta)">Tomar foto del ticket</b>
+          <span style="font-size:13px">o subir la factura (XML o PDF)</span>
+        </label>
+      </div>
+      <div class="sec">
+        <div><label class="lab" for="g-con">Proveedor y concepto</label><input class="inp" id="g-con" placeholder="Ej. Chiles y especias"></div>
+        <div><label class="lab" for="g-monto">Monto total</label><input class="inp" id="g-monto" inputmode="decimal" placeholder="$0.00"></div>
+        <div><span class="lab">Tipo de gasto</span><div class="chips" id="tipos"></div></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="card toggle"><label for="c-fac" style="font-weight:600">Lleva factura</label><span class="sw"><input type="checkbox" id="c-fac" checked><i></i></span></div>
+      <div class="total" id="tot-wrap"><span class="kicker">Total</span><strong id="c-total">$0</strong></div>
+      <div class="err" id="c-err" role="alert"></div>
+      <button class="btn" id="c-guardar">Guardar y mandar a Sol-EMP</button>
+    </div>
+  </section>
+
+  <!-- INVENTARIO -->
+  <section class="screen" id="s-inventario">
+    <div class="fila" style="align-items:flex-end">
+      <div><span class="kicker">Planta Las Trancas</span><h1>Inventario</h1></div>
+      <button class="btn" style="width:auto;height:46px;padding:0 16px;font-size:14px;background:var(--verde);box-shadow:0 6px 14px rgba(31,122,74,.25)" id="btn-lote">+ Lote</button>
+    </div>
+    <div class="resumen" id="inv-res"></div>
+    <div class="sec">
+      <div class="chips" id="filtros"></div>
+      <div class="card inv" style="padding:4px 18px"><div class="lista" id="inv"></div></div>
+    </div>
+  </section>
+
+  <!-- CIERRE -->
+  <section class="screen" id="s-cierre">
+    <span class="kicker">Conectado con tu contador</span>
+    <h1>Cierre de <em style="font-weight:600">diciembre</em></h1>
+    <div class="sec">
+      <div class="card pad" style="display:flex;flex-direction:column;gap:14px">
+        <div class="pasos" id="pasos">
+          <div class="ok"><i></i>Capturando</div><div class="ya"><i></i>Revisión</div><div><i></i>Precierre</div><div><i></i>Declarado</div>
+        </div>
+        <p style="margin:0;font-size:14px;color:#4A3830">Todo lo que capturan aquí ya lo ve el contador en Sol-EMP. Él revisa y saca el precierre del mes.</p>
+      </div>
+    </div>
+    <div class="sec" id="rfcs"></div>
+    <div class="sec">
+      <h2>Últimos movimientos</h2>
+      <div class="card" style="padding:4px 18px" id="movs"></div>
+      <button class="btn vino" id="btn-avisar">Avisar: ya terminamos el mes</button>
+    </div>
+  </section>
+
+  <nav class="tab oculto" id="tab" aria-label="Menú">
+    <button data-ir="inicio" class="on"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</button>
+    <button data-ir="inventario"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/></svg>Inventario</button>
+    <button data-ir="capturar" class="mas" aria-label="Capturar"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button data-ir="cierre"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20h16M7 16V9M12 16V5M17 16v-4"/></svg>Sol-EMP</button>
+    <button data-ir="salir"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>Salir</button>
+  </nav>
+  <div class="toast" id="toast" role="status"></div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mx=n=>'$'+Math.round(n).toLocaleString('es-MX');
+const ICO={
+  caja:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/></svg>',
+  camion:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>',
+  hoja:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>',
+  check:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5B700" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>'
+};
+const PROD=[
+  {id:'alm',n:'Mole Almendrado',cat:'Moles',p:38,s:40,min:150,c:'#7A1E2C'},
+  {id:'coa',n:'Mole Tradicional Coatepecano',cat:'Moles',p:38,s:620,min:150,c:'#4A1410'},
+  {id:'hoa',n:'Horchata de Arroz',cat:'Aguas',p:38,s:410,min:100,c:'#C9A774'},
+  {id:'hoc',n:'Horchata de Coco',cat:'Aguas',p:88,s:35,min:80,c:'#8C7A5B'},
+  {id:'jam',n:'Jamaica',cat:'Aguas',p:38,s:480,min:100,c:'#C8102E'},
+  {id:'mon',n:'Monchilín',cat:'Botanas',p:34,s:775,min:120,c:'#D9480F'},
+  {id:'kit',n:'Kit Castiza Variado',cat:'Kits',p:687,s:22,min:10,c:'#2A1B5C'}
+];
+const CAN=[{id:'may',n:'Mayoreo',c:'#F5B700'},{id:'lin',n:'Tienda en línea',c:'#FF8FA3'},{id:'fs',n:'Food service',c:'#8FD3A8'},{id:'mos',n:'Mostrador',c:'#CFC4F2'}];
+const TIPOS=['Materia prima','Empaque','Gasolina','Nómina','Servicios','Otro'];
+const RFC=['Jaime Hernández Mercado','Rodolfo Hernández Mercado'];
+
+function semilla(){
+  const m=[];let k=7;
+  const r=()=>{k=(k*9301+49297)%233280;return k/233280};
+  for(let d=1;d<=9;d++){
+    for(let j=0;j<4;j++){const c=CAN[Math.floor(r()*4)];const pr=PROD[Math.floor(r()*PROD.length)];const q=c.id==='may'?24+Math.floor(r()*72):2+Math.floor(r()*14);
+      m.push({t:'v',d,rfc:RFC[r()<.62?0:1],canal:c.id,con:q+' × '+pr.n,monto:q*pr.p,fac:r()<.8});}
+    if(r()<.8)m.push({t:'g',d,rfc:RFC[r()<.6?0:1],tipo:TIPOS[Math.floor(r()*4)],con:['Chiles y especias','Bolsas y etiquetas','Gasolina reparto','Cacao y almendra'][Math.floor(r()*4)],monto:600+Math.floor(r()*3200),fac:r()<.75});
+  }
+  return m;
+}
+let DB;
+try{DB=JSON.parse(localStorage.getItem('castizo-demo')||'null')}catch(e){DB=null}
+if(!DB)DB={movs:semilla(),stock:Object.fromEntries(PROD.map(p=>[p.id,p.s]))};
+const guarda=()=>{try{localStorage.setItem('castizo-demo',JSON.stringify(DB))}catch(e){}};
+const HOY=9;
+let usuario='Jaime', modo='venta', canal='may', tipo=TIPOS[0], carrito={}, filtro='Todos';
+
+function toast(t){const e=$('#toast');e.innerHTML=ICO.check+'<span>'+esc(t)+'</span>';e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
+
+function ir(s){
+  if(s==='salir'){$$('.screen').forEach(x=>x.classList.remove('on'));$('#s-login').classList.add('on');$('#tab').classList.add('oculto');return}
+  $$('.screen').forEach(x=>x.classList.toggle('on',x.id==='s-'+s));
+  $$('#tab button').forEach(b=>b.classList.toggle('on',b.dataset.ir===s));
+  ({inicio:pintaInicio,capturar:pintaCaptura,inventario:pintaInv,cierre:pintaCierre})[s]();
+  window.scrollTo({top:0});
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ir]');if(!b)return;if(b.dataset.modo)modo=b.dataset.modo;ir(b.dataset.ir)});
+
+/* login */
+$('#quien').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('#quien button').forEach(x=>x.classList.toggle('sel',x===b));usuario=b.dataset.q});
+$('#f-login').addEventListener('submit',e=>{e.preventDefault();$('#tab').classList.remove('oculto');ir('inicio')});
+
+/* inicio */
+function pintaInicio(){
+  $('#saludo').textContent='Hola, '+usuario;$('#avatar').textContent=usuario[0];
+  $('#saludo-fecha').textContent='Miércoles 9 de diciembre';
+  const v=DB.movs.filter(m=>m.t==='v'),tot=v.reduce((a,m)=>a+m.monto,0);
+  $('#h-total').textContent=mx(tot);$('#h-sub').textContent=v.length+' ventas registradas este mes';
+  $('#h-barra').innerHTML=CAN.map(c=>{const s=v.filter(m=>m.canal===c.id).reduce((a,m)=>a+m.monto,0);return '<span style="width:'+(tot?s/tot*100:0)+'%;background:'+c.c+'"></span>'}).join('');
+  $('#h-ley').innerHTML=CAN.map(c=>{const s=v.filter(m=>m.canal===c.id).reduce((a,m)=>a+m.monto,0);return '<span><i style="background:'+c.c+'"></i>'+c.n+' <b style="color:#fff">'+mx(s)+'</b></span>'}).join('');
+  const dias=['J','V','S','D','L','M','X'],vals=[];for(let d=HOY-6;d<=HOY;d++)vals.push(v.filter(m=>m.d===d).reduce((a,m)=>a+m.monto,0));
+  const mxv=Math.max(...vals,1);$('#sem-total').textContent=mx(vals.reduce((a,b)=>a+b,0));
+  $('#semana').innerHTML=vals.map((x,i)=>'<div class="col"><div class="b'+(i===6?' hoy':'')+'" style="height:'+Math.max(6,x/mxv*92)+'px" title="'+mx(x)+'"></div><span>'+dias[i]+'</span></div>').join('');
+  const bajos=PROD.filter(p=>DB.stock[p.id]<p.min),sinf=DB.movs.filter(m=>m.t==='g'&&!m.fac).length;
+  const it=(bg,col,ic,t,s,dest)=>'<div class="it"><span class="punto" style="background:'+bg+';color:'+col+'">'+ic+'</span><div class="t"><b>'+t+'</b><span>'+s+'</span></div>'+(dest?'<button class="link" data-ir="'+dest+'">Ver</button>':'')+'</div>';
+  $('#pend').innerHTML=bajos.map(p=>it('#FFE9D6','#B3410E',ICO.caja,esc(p.n),'Quedan '+DB.stock[p.id]+' · producir lote','inventario')).join('')
+    +it('#FFF4CC','#8A5A00',ICO.camion,'3 pedidos de mayoreo','Por surtir y facturar','')
+    +it('#E5F1E9','#1F7A4A',ICO.hoja,sinf+(sinf===1?' gasto':' gastos')+' sin factura','Pídelas antes del día 5','cierre');
+}
+
+/* capturar */
+function pintaCaptura(){
+  $('#m-venta').classList.toggle('on',modo==='venta');$('#m-gasto').classList.toggle('on',modo==='gasto');
+  $('#b-venta').classList.toggle('oculto',modo!=='venta');$('#b-gasto').classList.toggle('oculto',modo!=='gasto');
+  $('#c-rfc').value=RFC[usuario==='Jaime'?0:1];
+  $('#canales').innerHTML=CAN.map(c=>'<button class="chip'+(c.id===canal?' on':'')+'" data-canal="'+c.id+'">'+c.n+'</button>').join('');
+  $('#tipos').innerHTML=TIPOS.map(t=>'<button class="chip'+(t===tipo?' on':'')+'" data-tipo="'+t+'">'+t+'</button>').join('');
+  $('#prods').innerHTML=PROD.map(p=>'<div class="prod"><span class="tono" style="background:'+p.c+'">'+p.n[0]+'</span><div class="t" style="flex:1;min-width:0"><b style="display:block;font-size:14px">'+p.n+'</b><span style="font-size:13px;color:var(--gris)">'+mx(p.p)+' c/u</span></div><div class="step"><button data-menos="'+p.id+'" aria-label="Quitar '+p.n+'">−</button><span>'+(carrito[p.id]||0)+'</span><button data-mas="'+p.id+'" aria-label="Agregar '+p.n+'">+</button></div></div>').join('');
+  $('#c-err').textContent='';recalc();
+}
+function recalc(){
+  if(modo==='venta'){const t=PROD.reduce((a,p)=>a+(carrito[p.id]||0)*p.p,0);$('#c-total').textContent=mx(t);$('#tot-wrap').classList.remove('oculto')}
+  else{const n=parseFloat(($('#g-monto').value||'').replace(/[^0-9.]/g,''))||0;$('#c-total').textContent=mx(n)}
+}
+$('#m-venta').onclick=()=>{modo='venta';pintaCaptura()};$('#m-gasto').onclick=()=>{modo='gasto';pintaCaptura()};
+$('#s-capturar').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.canal){canal=t.dataset.canal;pintaCaptura()}
+  if(t.dataset.tipo){tipo=t.dataset.tipo;pintaCaptura()}
+  if(t.dataset.mas){const p=t.dataset.mas;carrito[p]=(carrito[p]||0)+(canal==='may'?12:1);pintaCaptura()}
+  if(t.dataset.menos){const p=t.dataset.menos;carrito[p]=Math.max(0,(carrito[p]||0)-(canal==='may'?12:1));pintaCaptura()}
+});
+$('#g-monto').addEventListener('input',recalc);
+$('#g-file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const fo=$('#foto');fo.querySelectorAll('img').forEach(i=>i.remove());
+  if(f.type.startsWith('image/')){const i=document.createElement('img');i.alt='Ticket';i.src=URL.createObjectURL(f);fo.appendChild(i)}else{fo.querySelector('b').textContent=f.name}});
+$('#c-guardar').onclick=()=>{
+  const rfc=$('#c-rfc').value,fac=$('#c-fac').checked,err=$('#c-err');
+  if(modo==='venta'){
+    const items=PROD.filter(p=>carrito[p.id]);if(!items.length){err.textContent='Agrega al menos un producto con el botón +.';return}
+    for(const p of items){if(carrito[p.id]>DB.stock[p.id]){err.textContent='No hay suficiente '+p.n+' (quedan '+DB.stock[p.id]+').';return}}
+    const monto=items.reduce((a,p)=>a+carrito[p.id]*p.p,0);
+    items.forEach(p=>DB.stock[p.id]-=carrito[p.id]);
+    DB.movs.push({t:'v',d:HOY,rfc,canal,con:items.map(p=>carrito[p.id]+' × '+p.n).join(', '),monto,fac});carrito={};
+  }else{
+    const con=$('#g-con').value.trim(),monto=parseFloat(($('#g-monto').value||'').replace(/[^0-9.]/g,''));
+    if(!con){err.textContent='Escribe el proveedor o concepto.';$('#g-con').focus();return}
+    if(!monto||monto<=0){err.textContent='Escribe un monto mayor a cero.';$('#g-monto').focus();return}
+    DB.movs.push({t:'g',d:HOY,rfc,tipo,con,monto,fac});$('#g-con').value='';$('#g-monto').value='';
+  }
+  guarda();toast('Guardado. Ya aparece en Sol-EMP, diciembre');ir('inicio');
+};
+
+/* inventario */
+function pintaInv(){
+  const tot=PROD.reduce((a,p)=>a+DB.stock[p.id],0),bajos=PROD.filter(p=>DB.stock[p.id]<p.min).length;
+  $('#inv-res').innerHTML='<div class="card"><small>Piezas</small><b>'+tot.toLocaleString('es-MX')+'</b></div><div class="card"><small>Productos</small><b>'+PROD.length+'</b></div><div class="card alerta"><small>Por agotarse</small><b>'+bajos+'</b></div>';
+  const cats=['Todos',...new Set(PROD.map(p=>p.cat))];
+  $('#filtros').innerHTML=cats.map(c=>'<button class="chip'+(c===filtro?' on':'')+'" data-f="'+c+'">'+c+'</button>').join('');
+  $('#inv').innerHTML=PROD.filter(p=>filtro==='Todos'||p.cat===filtro).map(p=>{const s=DB.stock[p.id],bajo=s<p.min,pct=Math.min(100,s/(p.min*4)*100);
+    return '<div class="it"><span class="tono" style="background:'+p.c+'">'+p.n[0]+'</span><div class="t"><div class="fila"><b>'+p.n+'</b><span class="badge" style="background:'+(bajo?'#FFE9D6;color:#B3410E':'#E5F1E9;color:#1F7A4A')+'">'+(bajo?'Producir':'Suficiente')+'</span></div><span>'+s.toLocaleString('es-MX')+' piezas · mínimo '+p.min+'</span><div class="stock"><i style="width:'+pct+'%;background:'+(bajo?'#E0661B':'#1F7A4A')+'"></i></div></div></div>'}).join('');
+}
+$('#filtros').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){filtro=b.dataset.f;pintaInv()}});
+$('#btn-lote').onclick=()=>{
+  const h=document.createElement('div');h.className='hoja';
+  h.innerHTML='<div class="card" role="dialog" aria-label="Registrar lote"><h2>Registrar lote producido</h2><div><label class="lab" for="lp">Producto</label><select class="inp" id="lp">'+PROD.map(p=>'<option value="'+p.id+'">'+p.n+'</option>').join('')+'</select></div><div><label class="lab" for="lq">Piezas</label><input class="inp" id="lq" inputmode="numeric" placeholder="Ej. 300"></div><div class="err" id="le"></div><button class="btn" style="background:var(--verde)" id="lok">Guardar lote</button><button class="link" id="lx" style="align-self:center">Cancelar</button></div>';
+  document.body.appendChild(h);
+  h.addEventListener('click',e=>{if(e.target===h||e.target.id==='lx')h.remove()});
+  h.querySelector('#lok').onclick=()=>{const q=parseInt(h.querySelector('#lq').value,10);if(!q||q<=0){h.querySelector('#le').textContent='Escribe cuántas piezas salieron.';return}
+    DB.stock[h.querySelector('#lp').value]+=q;guarda();h.remove();toast('Lote guardado: +'+q+' piezas');pintaInv()};
+};
+
+/* cierre */
+function pintaCierre(){
+  $('#rfcs').innerHTML=RFC.map(r=>{const m=DB.movs.filter(x=>x.rfc===r),i=m.filter(x=>x.t==='v'),g=m.filter(x=>x.t==='g');
+    return '<div class="card rfc"><div class="fila"><b style="font-size:16px">'+r+'</b><span class="badge" style="background:#EEE9FB;color:#3B2A7A">PF · 612</span></div><div class="dos"><div class="ing"><small>Ingresos</small><b>'+mx(i.reduce((a,x)=>a+x.monto,0))+'</b></div><div class="gas"><small>Gastos</small><b>'+mx(g.reduce((a,x)=>a+x.monto,0))+'</b></div></div><span style="font-size:13px;color:var(--gris)">'+i.length+' ventas · '+g.length+' gastos · '+m.filter(x=>!x.fac).length+' sin factura</span></div>'}).join('');
+  $('#movs').innerHTML=DB.movs.slice(-5).reverse().map(m=>'<div class="mov"><div><b>'+esc(m.t==='v'?(CAN.find(c=>c.id===m.canal)||{}).n:m.tipo)+'</b><small>'+esc(m.con)+' · '+m.d+' dic · '+esc(m.rfc.split(' ')[0])+'</small></div><b style="color:'+(m.t==='v'?'#14502F':'#7E1A12')+';white-space:nowrap">'+(m.t==='v'?'+':'−')+mx(m.monto)+'</b></div>').join('');
+}
+$('#btn-avisar').onclick=()=>toast('Listo. Le avisamos al contador de Sol-EMP');
+</script>
+</body>
+</html>
