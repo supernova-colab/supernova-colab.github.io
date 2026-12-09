@@ -185,7 +185,7 @@ label.lab{font-size:13px;font-weight:600;color:var(--gris);display:block;margin-
   <div class="demo">Vista previa de <b>Supernova</b> · los números son de ejemplo</div>
 
   <!-- LOGIN -->
-  <section class="screen on login" id="s-login">
+  <section class="screen login" id="s-login">
     <div class="cielo">
       <span class="cuete" style="left:-30px;top:20px"></span>
       <span class="cuete" style="right:-40px;top:90px;transform:scale(.8)"></span>
@@ -333,12 +333,12 @@ label.lab{font-size:13px;font-weight:600;color:var(--gris);display:block;margin-
     </div>
   </section>
 
-  <nav class="tab oculto" id="tab" aria-label="Menú">
+  <nav class="tab" id="tab" aria-label="Menú">
     <button data-ir="inicio" class="on"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</button>
     <button data-ir="inventario"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/></svg>Inventario</button>
     <button data-ir="capturar" class="mas" aria-label="Capturar"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
     <button data-ir="cierre"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20h16M7 16V9M12 16V5M17 16v-4"/></svg>Sol-EMP</button>
-    <button data-ir="salir"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>Salir</button>
+    <button data-ir="capturar" data-modo="gasto" class="gasto"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Gasto</button>
   </nav>
   <div class="toast" id="toast" role="status"></div>
 </div>
@@ -388,7 +388,7 @@ function toast(t){const e=$('#toast');e.innerHTML=ICO.check+'<span>'+esc(t)+'</s
 function ir(s){
   if(s==='salir'){$$('.screen').forEach(x=>x.classList.remove('on'));$('#s-login').classList.add('on');$('#tab').classList.add('oculto');return}
   $$('.screen').forEach(x=>x.classList.toggle('on',x.id==='s-'+s));
-  $$('#tab button').forEach(b=>b.classList.toggle('on',b.dataset.ir===s));
+  $$('#tab button').forEach(b=>b.classList.toggle('on',b.dataset.ir===s&&!b.classList.contains('gasto')));
   ({inicio:pintaInicio,capturar:pintaCaptura,inventario:pintaInv,cierre:pintaCierre})[s]();
   window.scrollTo({top:0});
 }
@@ -400,7 +400,7 @@ $('#f-login').addEventListener('submit',e=>{e.preventDefault();$('#tab').classLi
 
 /* inicio */
 function pintaInicio(){
-  $('#saludo').textContent='Hola, '+usuario;$('#avatar').textContent=usuario[0];
+  $('#saludo').textContent='Grupo Castizo';$('#avatar').textContent='C';
   $('#saludo-fecha').textContent='Miércoles 9 de diciembre';
   const v=DB.movs.filter(m=>m.t==='v'),tot=v.reduce((a,m)=>a+m.monto,0);
   $('#h-total').textContent=mx(tot);$('#h-sub').textContent=v.length+' ventas registradas este mes';
@@ -483,6 +483,7 @@ function pintaCierre(){
     return '<div class="card rfc"><div class="fila"><b style="font-size:16px">'+r+'</b><span class="badge" style="background:#EEE9FB;color:#3B2A7A">PF · 612</span></div><div class="dos"><div class="ing"><small>Ingresos</small><b>'+mx(i.reduce((a,x)=>a+x.monto,0))+'</b></div><div class="gas"><small>Gastos</small><b>'+mx(g.reduce((a,x)=>a+x.monto,0))+'</b></div></div><span style="font-size:13px;color:var(--gris)">'+i.length+' ventas · '+g.length+' gastos · '+m.filter(x=>!x.fac).length+' sin factura</span></div>'}).join('');
   $('#movs').innerHTML=DB.movs.slice(-5).reverse().map(m=>'<div class="mov"><div><b>'+esc(m.t==='v'?(CAN.find(c=>c.id===m.canal)||{}).n:m.tipo)+'</b><small>'+esc(m.con)+' · '+m.d+' dic · '+esc(m.rfc.split(' ')[0])+'</small></div><b style="color:'+(m.t==='v'?'#14502F':'#7E1A12')+';white-space:nowrap">'+(m.t==='v'?'+':'−')+mx(m.monto)+'</b></div>').join('');
 }
+ir('inicio');
 $('#btn-avisar').onclick=()=>toast('Listo. Le avisamos al contador de Sol-EMP');
 </script>
 </body>
