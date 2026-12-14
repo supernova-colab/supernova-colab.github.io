@@ -441,8 +441,9 @@ const MODES=[["Aquí","🪑","En el local"],["Para llevar","🛍️","Pasas por 
 const TIPS={Café:["Sin azúcar","Poca azúcar","Azúcar aparte","Bien caliente","Tibio"],Calientito:["Sin azúcar","Poca azúcar","Bien caliente","Tibio"],Frappés:["Poco hielo","Menos dulce"],Refrescantes:["Poco hielo","Sin hielo","Sin popote"],Bar:["Poco hielo","Sin hielo","Sin popote"],Crepas:["Bien doradita","Partida a la mitad"],Baguettes:["Partido a la mitad","Aderezos aparte","Bien doradito"],Ensaladas:["Aderezo aparte"],"Tapas y snacks":["Para compartir","Bien doraditas"],Postres:["Para compartir","Partido a la mitad"],_:[]};
 
 let cart=[],mode="Aquí",name="",dir="",ref="",loc=null,locSrc="";
-try{const s=JSON.parse(localStorage.getItem("eb-cart2")||"null");if(s&&Array.isArray(s.cart)){cart=s.cart.filter(x=>ALL[x.id]);mode=s.mode||mode;name=s.name||"";dir=s.dir||"";ref=s.ref||"";if(Array.isArray(s.loc)){loc=s.loc;locSrc=s.locSrc||"mapa"}}}catch(e){}
-const save=()=>{try{localStorage.setItem("eb-cart2",JSON.stringify({cart,mode,name,dir,ref,loc,locSrc}))}catch(e){}};
+try{localStorage.removeItem("eb-cart2");localStorage.removeItem("eb-cat")}catch(e){}
+try{const s=JSON.parse(sessionStorage.getItem("eb-cart3")||"null");if(s&&Array.isArray(s.cart)&&Date.now()-(s.t||0)<3*3600e3){cart=s.cart.filter(x=>ALL[x.id]);mode=s.mode||mode;name=s.name||"";dir=s.dir||"";ref=s.ref||"";if(Array.isArray(s.loc)){loc=s.loc;locSrc=s.locSrc||"mapa"}}}catch(e){}
+const save=()=>{try{sessionStorage.setItem("eb-cart3",JSON.stringify({cart,mode,name,dir,ref,loc,locSrc,t:Date.now()}))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>"$"+n.toLocaleString("es-MX");
 const mny=n=>`<span class="pz"><i>$</i>${n.toLocaleString("es-MX")}</span>`;
@@ -453,7 +454,7 @@ const detail=l=>{const it=ALL[l.id];return [it.s&&it.s.length>1||it.s?it.s[l.si]
 const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 
 let cur=0;
-try{const h=+localStorage.getItem("eb-cat");if(C[h])cur=h}catch(e){}
+try{const h=+sessionStorage.getItem("eb-cat");if(C[h])cur=h}catch(e){}
 $("tabs").innerHTML=C.map((c,i)=>`<button type="button" data-i="${i}" aria-pressed="${i==cur}"><span class="e" aria-hidden="true">${c.e}</span>${c.c}</button>`).join("");
 const card=(it,j)=>{const n=cart.filter(x=>x.id==it.id).reduce((a,x)=>a+x.q,0);
   return `<div class="item${n?" in":""}" style="animation-delay:${Math.min(j,10)*35}ms"><button type="button" class="t" data-id="${it.id}"><h3>${it.n}${it.tag?`<span class="tag">${it.tag}</span>`:""}</h3>${it.d?`<p>${it.d}</p>`:""}<span class="pr">${it.s?`<span class="hw">desde</span>`:""}${mny(fromP(it))}</span></button>${n?`<div class="stp"><button type="button" data-minus="${it.id}" aria-label="Quitar uno de ${it.n}">−</button><b aria-label="${n} en tu pedido">${n}</b><button type="button" data-id="${it.id}" aria-label="Agregar otro ${it.n}">+</button></div>`:`<button type="button" class="add" data-id="${it.id}" aria-label="Agregar ${it.n}">+</button>`}</div>`};
@@ -471,7 +472,7 @@ function drawMenu(){
    <div class="pn">${pv?`<button type="button" data-go="${cur-1}">← ${pv.e} ${pv.c}</button>`:""}${nx?`<button type="button" class="nx" data-go="${cur+1}">${nx.e} ${nx.c} →</button>`:""}</div></section>`;
 }
 function go(i){
-  cur=i;try{localStorage.setItem("eb-cat",i)}catch(e){}
+  cur=i;try{sessionStorage.setItem("eb-cat",i)}catch(e){}
   if($("q").value)$("q").value="";
   $("tabs").querySelectorAll("button").forEach(b=>{const on=+b.dataset.i===i;b.setAttribute("aria-pressed",on);if(on)b.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})});
   drawMenu();
@@ -664,7 +665,9 @@ function cartSheet(){
     open(`<div class="ok"><div class="ic" aria-hidden="true">✓</div><h2>¡Pedido listo!</h2><p class="d">Toca el botón para mandarlo por WhatsApp.</p></div>
      <div class="row"><a class="btn" href="${url}" target="_blank" rel="noopener">Abrir WhatsApp</a></div>
      <div class="row" style="margin-top:12px"><button type="button" class="btn g" style="flex:1" id="nw">Hacer otro pedido</button></div>`);
-    $("nw").onclick=()=>{cart=[];refresh();close()};
+    const reset=()=>{cart=[];dir="";ref="";loc=null;locSrc="";refresh()};
+    sheet.querySelector("a.btn").addEventListener("click",()=>{setTimeout(()=>{reset();$("nw").textContent="Hacer otro pedido";toast("✅ Pedido enviado. ¡Gracias!")},400)});
+    $("nw").onclick=()=>{reset();close();go(0)};
   };
 }
 
@@ -675,7 +678,7 @@ $("openCart").onclick=cartSheet;
 $("q").addEventListener("input",drawMenu);
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(+b.dataset.i)});
 refresh();
-{const APP_VER="1.8";
+{const APP_VER="1.9";
  if("serviceWorker" in navigator&&location.protocol!=="file:"){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{})}
  let busy=false;
  const chk=()=>{if(busy||location.protocol==="file:")return;busy=true;
