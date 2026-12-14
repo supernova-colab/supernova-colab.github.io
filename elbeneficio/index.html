@@ -40,6 +40,55 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 .hero p{margin:12px auto 0;color:var(--teal);font-size:17px;animation:in .7s .28s ease both}
 @keyframes in{from{opacity:0;transform:translateY(14px)}}
 </style>
+<style>
+#intro{position:fixed;inset:0;z-index:100;background:#fff;display:grid;place-items:center;overflow:hidden;transition:opacity .6s ease,transform .7s cubic-bezier(.7,0,.3,1)}
+#intro.out{opacity:0;transform:scale(1.08);pointer-events:none}
+#intro .b1,#intro .b2{position:absolute;border-radius:50%}
+#intro .b1{width:70vmax;height:70vmax;background:var(--sun);left:-35vmax;top:-35vmax;animation:grow 2.6s ease both}
+#intro .b2{width:60vmax;height:60vmax;background:var(--rose);right:-32vmax;bottom:-32vmax;opacity:.55;animation:grow 2.6s .15s ease both}
+@keyframes grow{from{transform:scale(0)}}
+#intro .c{position:relative;text-align:center;padding:20px}
+#intro .ring{position:relative;width:210px;height:210px;margin:0 auto}
+#intro .ring svg{position:absolute;inset:0;width:100%;height:100%;animation:spin 6s linear infinite}
+#intro .ring circle{fill:none;stroke:var(--teal);stroke-width:3;stroke-dasharray:640;stroke-dashoffset:640;animation:draw 1.2s .2s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+#intro .ring .bean{position:absolute;inset:-14px;animation:spin 3.2s linear infinite reverse}
+#intro .ring .bean i{position:absolute;width:14px;height:20px;border-radius:50%;background:var(--brown);left:50%;top:0;margin-left:-7px;opacity:0;animation:fadein .4s 1.1s forwards}
+#intro .ring .bean i::after{content:"";position:absolute;left:6px;top:3px;width:2px;height:14px;border-radius:2px;background:#c79a7e;transform:rotate(12deg)}
+#intro .ring .bean i:nth-child(2){top:auto;bottom:0}
+@keyframes fadein{to{opacity:1}}
+#intro img{position:absolute;inset:18px;width:174px;height:174px;animation:logo .9s .5s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes logo{from{transform:scale(0) rotate(-40deg);opacity:0}}
+#intro .ring svg.stm{inset:auto;left:50%;top:-62px;width:60px;margin-left:-30px;height:50px;animation:none}
+#intro .stm path{fill:none;stroke:#b9a397;stroke-width:3;stroke-linecap:round;opacity:0;animation:steam 2s 1.2s ease-in-out infinite}
+#intro .stm path:nth-child(2){animation-delay:1.5s}#intro .stm path:nth-child(3){animation-delay:1.8s}
+@keyframes steam{0%{opacity:0;transform:translateY(12px)}40%{opacity:.8}100%{opacity:0;transform:translateY(-14px)}}
+#intro h2{font-size:clamp(38px,11vw,52px);color:var(--brown);margin-top:26px;animation:in .7s 1.1s ease both}
+#intro .sw2{display:block;margin:0 auto;width:200px;height:14px}
+#intro .sw2 path{stroke-dasharray:200;stroke-dashoffset:200;animation:draw .6s 1.6s ease forwards}
+#intro p{color:var(--teal);margin:10px 0 0;font-size:17px;animation:in .7s 1.8s ease both}
+#intro .bar2{width:140px;height:4px;border-radius:4px;background:#e6efef;margin:30px auto 0;overflow:hidden}
+#intro .bar2 i{display:block;height:100%;background:var(--lime);width:0;animation:load 2.9s .2s ease forwards}
+@keyframes load{to{width:100%}}
+#intro .skip{position:absolute;right:16px;top:calc(14px + env(safe-area-inset-top));background:rgba(255,255,255,.8);border:1px solid var(--line);border-radius:999px;min-height:40px;padding:0 16px;font-size:14px;color:var(--mute);z-index:2}
+</style>
+<div id="intro" role="dialog" aria-label="Bienvenida a El Beneficio">
+  <span class="b1"></span><span class="b2"></span>
+  <button type="button" class="skip" id="skip">Saltar</button>
+  <div class="c">
+    <div class="ring">
+      <svg class="stm" viewBox="0 0 60 50" aria-hidden="true"><path d="M15 46c-6-8 6-14 0-24"/><path d="M30 46c-6-8 6-14 0-24"/><path d="M45 46c-6-8 6-14 0-24"/></svg>
+      <svg viewBox="0 0 210 210" aria-hidden="true"><circle cx="105" cy="105" r="101"/></svg>
+      <span class="bean" aria-hidden="true"><i></i><i></i></span>
+      <img src="logo.png" alt="" width="174" height="174">
+    </div>
+    <h2 class="script">El Beneficio</h2>
+    <svg class="sw2" viewBox="0 0 200 14" aria-hidden="true"><path d="M4 10C60 2 140 2 196 8" stroke="#c6d22a" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
+    <p class="acc">Productores de café desde 1883</p>
+    <div class="bar2"><i></i></div>
+  </div>
+</div>
 <header class="hero">
   <img src="logo.png" alt="El Beneficio, productores de café desde 1883" width="170" height="170">
   <div class="tt"><svg viewBox="0 0 54 20" aria-hidden="true" fill="none" stroke="#17808d" stroke-width="1.6" stroke-linecap="round"><path d="M2 10h50"/><path d="M12 10c2-5 6-6 9-6-1 4-5 6-9 6zM12 10c2 5 6 6 9 6-1-4-5-6-9-6zM26 10c2-5 6-6 9-6-1 4-5 6-9 6zM26 10c2 5 6 6 9 6-1-4-5-6-9-6zM40 10c2-4 5-5 8-5-1 3-4 5-8 5z"/></svg><h1 class="script">¡Bienvenidos!</h1><span style="display:inline-flex;transform:scaleX(-1)"><svg viewBox="0 0 54 20" aria-hidden="true" fill="none" stroke="#17808d" stroke-width="1.6" stroke-linecap="round"><path d="M2 10h50"/><path d="M12 10c2-5 6-6 9-6-1 4-5 6-9 6zM12 10c2 5 6 6 9 6-1-4-5-6-9-6zM26 10c2-5 6-6 9-6-1 4-5 6-9 6zM26 10c2 5 6 6 9 6-1-4-5-6-9-6zM40 10c2-4 5-5 8-5-1 3-4 5-8 5z"/></svg></span></div>
@@ -87,14 +136,18 @@ main{max-width:760px;margin:auto;padding:0 20px 24px}
 .pn button.nx{background:var(--brown);color:#fff;border-color:var(--brown)}
 .list{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:680px){.list{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.item{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 16px 16px 18px;transition:transform .15s,border-color .2s;animation:in .45s ease both}
+.item{display:flex;align-items:center;gap:10px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px 14px 6px 6px;transition:transform .15s,border-color .2s;animation:in .45s ease both}
 .item:hover{border-color:var(--teal)}
 .item:active{transform:scale(.98)}
-.item .t{flex:1}
+.item .t{flex:1;text-align:left;background:none;border:0;padding:10px 4px 10px 12px;border-radius:14px}
+.item.in{border-color:var(--teal);background:#f3fafa}
+.stp{display:flex;align-items:center;gap:2px;background:var(--brown);border-radius:24px;padding:2px;animation:pop .35s ease}
+.stp button{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:#fff;font-size:22px;line-height:1}
+.stp b{color:var(--lime);min-width:20px;text-align:center}
 .item h3{font-family:Archivo,sans-serif;font-weight:800;font-size:15px;text-transform:uppercase;letter-spacing:.01em}
 .item p{margin:4px 0 0;color:var(--mute);font-size:14px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .item .pr{display:inline-block;margin-top:8px;font-weight:700;color:var(--teal);background:#e8f4f5;border-radius:8px;padding:1px 9px}
-.add{flex:none;width:44px;height:44px;border-radius:50%;background:var(--tealbg);color:#fff;display:grid;place-items:center;font-size:24px;line-height:1}
+.add{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--tealbg);color:#fff;display:grid;place-items:center;font-size:24px;line-height:1}
 .qb{flex:none;min-width:44px;height:44px;border-radius:22px;background:var(--brown);color:var(--lime);display:grid;place-items:center;font-weight:700;padding:0 12px}
 .empty{padding:48px 0;text-align:center;color:var(--mute)}
 .foot{max-width:760px;margin:12px auto 0;padding:24px 20px;color:var(--mute);font-size:14px;text-align:center}
@@ -149,6 +202,12 @@ textarea{min-height:84px;resize:vertical}
 .loc{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:0 18px;border-radius:14px;border:1.5px solid var(--tealbg);background:transparent;color:var(--teal);font-weight:700;text-align:left}
 .loc.on{background:var(--tealbg);color:#fff}
 [hidden]{display:none!important}
+.ci .cr{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:10px}
+.ci .stp button{width:36px;height:36px;font-size:20px}
+.vac{display:block;margin:14px 0 0 auto;background:none;border:0;color:#b4412f;font-weight:700;font-size:14px;min-height:40px;padding:0}
+.vac.on{color:#fff;background:#b4412f;border-radius:12px;padding:0 14px}
+.toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translate(-50%,-140%);background:var(--brown);color:#fff;padding:10px 18px;border-radius:999px;font-weight:500;font-size:15px;z-index:40;transition:transform .3s;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+.toast.on{transform:translate(-50%,0)}
 .tot{display:flex;justify-content:space-between;font-size:20px;font-weight:700;margin-top:20px}
 .err{color:#c0392b;font-size:14px;margin-top:8px;min-height:1.2em}
 .ok{text-align:center;padding:16px 0 4px}
@@ -268,7 +327,7 @@ let cur=0;
 try{const h=+localStorage.getItem("eb-cat");if(C[h])cur=h}catch(e){}
 $("tabs").innerHTML=C.map((c,i)=>`<button type="button" data-i="${i}" aria-pressed="${i==cur}"><span class="e" aria-hidden="true">${c.e}</span>${c.c}</button>`).join("");
 const card=(it,j)=>{const n=cart.filter(x=>x.id==it.id).reduce((a,x)=>a+x.q,0);
-  return `<button type="button" class="item" data-id="${it.id}" style="animation-delay:${Math.min(j,10)*35}ms"><span class="t"><h3>${it.n}</h3>${it.d?`<p>${it.d}</p>`:""}<span class="pr">${it.s?"desde ":""}${money(fromP(it))}</span></span>${n?`<span class="qb" aria-label="${n} en tu pedido">${n}</span>`:`<span class="add" aria-hidden="true">+</span>`}</button>`};
+  return `<div class="item${n?" in":""}" style="animation-delay:${Math.min(j,10)*35}ms"><button type="button" class="t" data-id="${it.id}"><h3>${it.n}</h3>${it.d?`<p>${it.d}</p>`:""}<span class="pr">${it.s?"desde ":""}${money(fromP(it))}</span></button>${n?`<div class="stp"><button type="button" data-minus="${it.id}" aria-label="Quitar uno de ${it.n}">−</button><b aria-label="${n} en tu pedido">${n}</b><button type="button" data-id="${it.id}" aria-label="Agregar otro ${it.n}">+</button></div>`:`<button type="button" class="add" data-id="${it.id}" aria-label="Agregar ${it.n}">+</button>`}</div>`};
 function drawMenu(){
   const q=norm($("q").value.trim());
   if(q){
@@ -294,6 +353,7 @@ function drawBar(){
   $("barN").textContent=n;$("barT").textContent=money(t);$("bar").classList.toggle("on",n>0);
 }
 const refresh=()=>{drawMenu();drawBar();save()};
+let tt;const toast=m=>{let t=$("toast");if(!t){t=document.createElement("div");t.id="toast";t.className="toast";t.setAttribute("role","status");document.body.append(t)}t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),1800)};
 const popBar=()=>{const b=$("bar");b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")};
 
 const shade=$("shade"),sheet=$("sheet");
@@ -349,7 +409,8 @@ function cartSheet(){
   if(!cart.length){close();return}
   const t=cart.reduce((a,x)=>a+x.q*unit(x),0);
   open(`<h2 class="script" style="color:var(--teal);font-size:30px">Tu carrito</h2>
-   <div>${cart.map((x,i)=>`<div class="ci"><div class="t"><h3>${x.q} × ${ALL[x.id].n}</h3>${detail(x)?`<div class="dt">${esc(detail(x))}</div>`:""}${x.note?`<div class="nt">“${esc(x.note)}”</div>`:""}<div class="ac"><button type="button" data-e="${i}">Editar o nota</button><button type="button" data-r="${i}">Quitar</button></div></div><b>${money(x.q*unit(x))}</b></div>`).join("")}</div>
+   <div>${cart.map((x,i)=>`<div class="ci"><div class="t"><h3>${ALL[x.id].n}</h3>${detail(x)?`<div class="dt">${esc(detail(x))}</div>`:""}${x.note?`<div class="nt">“${esc(x.note)}”</div>`:""}<div class="ac"><button type="button" data-e="${i}">Editar o nota</button><button type="button" data-r="${i}">Quitar</button></div></div><div class="cr"><b>${money(x.q*unit(x))}</b><div class="stp"><button type="button" data-cm="${i}" aria-label="Uno menos">−</button><b>${x.q}</b><button type="button" data-cp="${i}" aria-label="Uno más">+</button></div></div></div>`).join("")}</div>
+   <button type="button" class="vac" id="vac">Vaciar carrito</button>
    <div class="tot"><span>Total</span><span>${money(t)}</span></div>
    <span class="lbl">¿Cómo lo quieres?</span>
    <div class="opts" id="md">${["Aquí","Para llevar","A domicilio"].map(m=>`<button type="button" style="flex:1 1 30%;text-align:center;white-space:nowrap;padding:6px 8px" data-v="${m}" aria-pressed="${m==mode}">${m}</button>`).join("")}</div>
@@ -367,6 +428,9 @@ function cartSheet(){
    <div class="row" style="margin-top:12px"><button type="button" class="btn g" id="x">Seguir viendo</button><button type="button" class="btn" id="send">Enviar pedido</button></div>`);
   sheet.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>itemSheet(cart[b.dataset.e].id,+b.dataset.e));
   sheet.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{cart.splice(+b.dataset.r,1);refresh();cartSheet()});
+  sheet.querySelectorAll("[data-cm]").forEach(b=>b.onclick=()=>{const i=+b.dataset.cm;if(--cart[i].q<1)cart.splice(i,1);refresh();cartSheet()});
+  sheet.querySelectorAll("[data-cp]").forEach(b=>b.onclick=()=>{cart[+b.dataset.cp].q++;refresh();cartSheet()});
+  $("vac").onclick=()=>{const v=$("vac");if(v.dataset.ok){cart=[];refresh();close();toast("Carrito vacío");return}v.dataset.ok=1;v.textContent="¿Seguro? Toca otra vez para vaciar";v.classList.add("on")};
   $("md").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;mode=b.dataset.v;save();$("md").querySelectorAll("button").forEach(o=>o.setAttribute("aria-pressed",o===b));$("dom").hidden=mode!=="A domicilio";$("er").textContent=""});
   $("dr").oninput=e=>{dir=e.target.value;save();$("er").textContent=""};
   $("rf").oninput=e=>{ref=e.target.value;save()};
@@ -392,11 +456,17 @@ function cartSheet(){
   };
 }
 
-$("menu").addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)return go(+g.dataset.go);const b=e.target.closest(".item");if(b)itemSheet(b.dataset.id)});
+$("menu").addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)return go(+g.dataset.go);
+  const m=e.target.closest("[data-minus]");if(m){const id=m.dataset.minus;for(let i=cart.length-1;i>=0;i--)if(cart[i].id===id){if(--cart[i].q<1)cart.splice(i,1);break}refresh();toast("Quitaste 1 "+ALL[id].n);return}
+  const b=e.target.closest("[data-id]");if(b)itemSheet(b.dataset.id)});
 $("openCart").onclick=cartSheet;
 $("q").addEventListener("input",drawMenu);
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(+b.dataset.i)});
 refresh();
+{const I=$("intro");let seen=false;try{seen=sessionStorage.getItem("eb-intro")}catch(e){}
+ const red=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const end=()=>{if(I.classList.contains("out"))return;I.classList.add("out");try{sessionStorage.setItem("eb-intro","1")}catch(e){}setTimeout(()=>I.remove(),800)};
+ if(seen){I.remove()}else{document.body.style.overflow="hidden";$("skip").onclick=end;I.addEventListener("click",e=>{if(e.target!==$("skip"))end()});setTimeout(()=>{end();document.body.style.overflow=""},red?600:3300);$("skip").addEventListener("click",()=>document.body.style.overflow="")}}
 }
 </script>
 </body>
