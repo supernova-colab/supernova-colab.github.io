@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>El Beneficio · Menú</title>
 <meta name="claude:search" content="Menú digital para pedir en El Beneficio, cafetería de Teocelo. Se eligen bebidas, frappés, crepas, baguettes y más por categoría o con el buscador, se escoge tamaño, sabor y extras, se agrega una nota y se envía el pedido por WhatsApp. Diseño en turquesa y café con foto de granos de café, pensado para celular.">
 <link rel="icon" href="icon-192.png">
@@ -15,7 +17,8 @@
 <style>
 :root{color-scheme:light;--bg:#ffffff;--card:#ffffff;--soft:#f3f8f8;--ink:#2b1a14;--mute:#6e5f58;--line:#e2eaea;--teal:#17808d;--tealbg:#17808d;--brown:#4a2a1f;--lime:#c6d22a;--sun:#f7eaa3;--rose:#f3b4a4}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+html{background:#fff}
+body{margin:0;background:transparent;color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 h1,h2,h3{margin:0;line-height:1.15}
 .acc{font-family:Nunito,sans-serif;font-style:italic;font-weight:900}
 .script{font-family:Pacifico,cursive;font-weight:400}
@@ -25,12 +28,25 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 </style>
 </head>
 <body>
+<style>
+.lava{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:#fffdf8}
+.lava i{position:absolute;width:75vmax;height:75vmax;border-radius:50%;will-change:transform;transform:translate3d(0,0,0)}
+.lava i:nth-child(1){background:radial-gradient(circle,rgba(247,214,92,.75) 0,rgba(247,214,92,0) 65%);left:-30vmax;top:-25vmax;animation:l1 19s ease-in-out infinite alternate}
+.lava i:nth-child(2){background:radial-gradient(circle,rgba(242,150,80,.55) 0,rgba(242,150,80,0) 65%);right:-35vmax;top:15vh;animation:l2 23s ease-in-out infinite alternate}
+.lava i:nth-child(3){background:radial-gradient(circle,rgba(240,160,145,.6) 0,rgba(240,160,145,0) 65%);left:-20vmax;bottom:-35vmax;animation:l3 21s ease-in-out infinite alternate}
+.lava i:nth-child(4){background:radial-gradient(circle,rgba(120,195,205,.45) 0,rgba(120,195,205,0) 65%);right:-25vmax;bottom:-30vmax;animation:l4 26s ease-in-out infinite alternate}
+.lava i:nth-child(5){width:50vmax;height:50vmax;background:radial-gradient(circle,rgba(205,215,60,.45) 0,rgba(205,215,60,0) 65%);left:25vw;top:35vh;animation:l5 17s ease-in-out infinite alternate}
+@keyframes l1{to{transform:translate3d(30vw,25vh,0) scale(1.25)}}
+@keyframes l2{to{transform:translate3d(-35vw,30vh,0) scale(.8)}}
+@keyframes l3{to{transform:translate3d(40vw,-30vh,0) scale(1.2)}}
+@keyframes l4{to{transform:translate3d(-30vw,-40vh,0) scale(1.15)}}
+@keyframes l5{to{transform:translate3d(-30vw,-25vh,0) scale(1.4)}}
+@media (min-width:1000px){body main .list{grid-template-columns:repeat(3,minmax(0,1fr))}body main,body .tools .in{max-width:1040px}}
+</style>
+<div class="lava" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 
 <style>
-.hero{text-align:center;padding:calc(30px + env(safe-area-inset-top)) 20px 30px;background:#fff;position:relative;overflow:hidden}
-.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;z-index:0}
-.hero::before{width:220px;height:220px;background:var(--sun);opacity:.55;left:-90px;top:-70px}
-.hero::after{width:180px;height:180px;background:var(--rose);opacity:.4;right:-70px;bottom:-60px}
+.hero{text-align:center;padding:calc(30px + env(safe-area-inset-top)) 20px 30px;position:relative}
 .hero>*{position:relative;z-index:1}
 .hero img{width:clamp(132px,38vw,170px);height:auto;aspect-ratio:1;display:block;margin:0 auto;filter:drop-shadow(0 8px 20px rgba(74,42,31,.18));animation:in .7s ease both}
 .hero .tt{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:16px;animation:in .7s .12s ease both}
@@ -97,7 +113,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 </header>
 
 <style>
-.tools{position:sticky;top:0;z-index:6;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.tools{position:sticky;top:0;z-index:6;background:rgba(255,255,255,.9);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
 .tools .in{max-width:760px;margin:auto}
 .search{padding:14px 20px 0}
 .search input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 16px 12px 44px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%2317808d' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='9' cy='9' r='6'/%3E%3Cpath d='m14 14 4 4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:14px center}
@@ -463,6 +479,18 @@ $("openCart").onclick=cartSheet;
 $("q").addEventListener("input",drawMenu);
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(+b.dataset.i)});
 refresh();
+{const APP_VER="1.1";
+ if("serviceWorker" in navigator&&location.protocol!=="file:"){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{})}
+ let busy=false;
+ const chk=()=>{if(busy||location.protocol==="file:")return;busy=true;
+  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{busy=false;
+   if(!j||!j.v||j.v===APP_VER)return;
+   if($("shade").classList.contains("on")||/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||""))return;
+   try{if(sessionStorage.getItem("eb-upd")===j.v)return;sessionStorage.setItem("eb-upd",j.v)}catch(e){}
+   location.reload()}).catch(()=>{busy=false})};
+ chk();setInterval(chk,60000);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk()});
+ addEventListener("focus",chk)}
 {const I=$("intro");let seen=false;try{seen=sessionStorage.getItem("eb-intro")}catch(e){}
  const red=matchMedia("(prefers-reduced-motion: reduce)").matches;
  const end=()=>{if(I.classList.contains("out"))return;I.classList.add("out");try{sessionStorage.setItem("eb-intro","1")}catch(e){}setTimeout(()=>I.remove(),800)};
