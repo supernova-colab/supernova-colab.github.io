@@ -310,6 +310,10 @@ textarea{min-height:84px;resize:vertical}
 .tips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin:0 -22px 12px;padding-inline:22px;scrollbar-width:none}
 .tips::-webkit-scrollbar{display:none}
 .tips button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:0;font-size:14px;font-weight:500;color:var(--brown);transition:transform .2s}
+.tips.wrap{flex-wrap:wrap;overflow:visible;margin:0 0 4px;padding:0}
+.tips .t3{background:#fff;border:1.5px solid #e9c9bf;color:#8a3b2a}
+.tips .t3.on{background:#b4412f;border-color:#b4412f;color:#fff}
+.tips .t3.on::before{content:"✕ "}
 .tips .t0{background:#fbedb5}.tips .t1{background:#fbd9cf}.tips .t2{background:#d6eef0}
 .tips button.on{background:var(--brown);color:#fff}
 .tips button.on::before{content:"✓ "}
@@ -370,7 +374,7 @@ const C=[
   {n:"Expreso doble",p:38,x:"exp"}]},
  {e:"🍫",c:"Calientito",i:[
   {n:"Chocolate",s:S([43,54,63]),x:"leche"},
-  {n:"Kids chocolate",tag:"para peques",d:"Chocolate calientito cubierto de bombones.",s:S([48,59])},
+  {n:"Kids chocolate",sin:["bombones"],tag:"para peques",d:"Chocolate calientito cubierto de bombones.",s:S([48,59])},
   {n:"Té chai",d:"Preparado con agua.",s:S([44,53,68])},
   {n:"Latte chai",d:"Preparado con leche.",s:S([47,58,73]),x:"leche"},
   {n:"Tisana",s:S([44,53,68]),o:[{t:"Sabor",o:["Fresa – kiwi","Manzana – arándano","Locura de moras"]}]}]},
@@ -390,51 +394,51 @@ const C=[
  {e:"🍹",c:"Bar",sub:"Cerveza, tinto y mixología · límite de tres servicios por cliente",i:[
   {n:"Licor de café o naranja",tag:"de Teocelo",d:"Elaborado en Teocelo. Caballito de 2 oz.",p:23,o:[{t:"Licor",o:["Café","Naranja"]}]},
   {n:"Cerveza",d:"Cuartito.",p:25,o:[{t:"Marca",o:["Indio","XX Lager"]}]},
-  {n:"Clericot",d:"Refrescante y frutal, con pera, manzana y fresas.",s:S([76,215],["Copa","Jarra"])},
-  {n:"Mojito",d:"Menta fresca, limón y ron blanco.",p:47},
+  {n:"Clericot",sin:["fruta"],d:"Refrescante y frutal, con pera, manzana y fresas.",s:S([76,215],["Copa","Jarra"])},
+  {n:"Mojito",sin:["menta"],d:"Menta fresca, limón y ron blanco.",p:47},
   {n:"Daiquirí",d:"Coctel con un toque de ron blanco.",p:47,o:[{t:"Sabor",o:["Fresa","Mango"]}]}]},
  {e:"🥞",c:"Crepas",sub:"Dulces con acompañamiento sin costo",pr:{t:"¡Agrega más sabor a tu crepa!",l:[["Queso Filadelfia o bola de helado","$19"],["Fresa natural","$22"],["Más queso en crepas saladas","$19"]]},i:[
   ...[["Fresa",42],["Zarzamora",42],["Frambuesa",46],["Blueberry",46],["Lechera",42],["Nutella",53],["Nutella con plátano",58],["Cajeta",48]].map(([n,p])=>({n:"Crepa de "+n.toLowerCase().replace("blueberry","blueberry"),p,o:[ACOMP],x:"crepaD"})),
-  {n:"Crepa de jamón ahumado",d:"Toque de aderezo de mayonesa chipotle.",p:48,x:"crepaS"},
-  {n:"Crepa italiana",d:"Mozzarella, peperoni y salsa de tomate estilo italiano.",p:60,x:"crepaS"},
+  {n:"Crepa de jamón ahumado",sin:["aderezo chipotle"],d:"Toque de aderezo de mayonesa chipotle.",p:48,x:"crepaS"},
+  {n:"Crepa italiana",sin:["peperoni", "salsa de tomate"],d:"Mozzarella, peperoni y salsa de tomate estilo italiano.",p:60,x:"crepaS"},
   {n:"Crepa cuatro quesos",d:"Monterrey Jack, chihuahua, asadero y cheddar.",p:58,x:"crepaS"},
-  {n:"Crepa hawaiana",d:"Jamón ahumado, mozzarella, piña y salsa de tomate.",p:63,x:"crepaS"}]},
+  {n:"Crepa hawaiana",sin:["piña", "salsa de tomate"],d:"Jamón ahumado, mozzarella, piña y salsa de tomate.",p:63,x:"crepaS"}]},
  {e:"🥖",c:"Baguettes",pr:{t:"¡Deliciosos extras para tu baguette!",l:[["Aguacate","$17"],["Quesos: mozzarella, suizo, manchego o mezcla","$19"]]},i:[
-  {n:"Clásico",d:"Jamón ahumado, queso suizo y americano, lechuga, jitomate y olivos.",p:57,x:"bag"},
-  {n:"Cheese lover",d:"Mezcla de seis quesos fundidos con aderezo Thousand Island.",p:69,x:"bag"},
-  {n:"Italiano",d:"Mozzarella, peperoni, salsa italiana, olivos y finas hierbas.",p:69,x:"bag"},
-  {n:"Al pesto",d:"Mozzarella, suizo, salsa pesto, pepino y olivos.",p:69,x:"bag"},
-  {n:"Doble pavo",d:"Jamón de pavo ahumado y pechuga de pavo con queso panela.",p:68,x:"bag"},
-  {n:"Supremo",d:"Res premium, cebollitas y jalapeño cristalizados en soya, aguacate.",p:79,x:"bag"},
-  {n:"BBQ",d:"Res premium en salsa barbecue, queso suizo, aguacate y olivos.",p:79,x:"bag"},
-  {n:"Campirano",d:"Pollo al mezquite con salsa de piña y habanero, queso americano.",p:83,x:"bag"},
-  {n:"Del mar",d:"Tilapia y surimi a las finas hierbas, queso suizo y frambuesa al chipotle.",p:93,x:"bag"},
-  {n:"Criollo (Uruguay)",d:"Roast beef importado, queso suizo, tomates deshidratados y salsa uruguaya.",p:88,x:"bag"},
-  {n:"Ranchero",d:"Pollo con tocino, vegetales frescos y aderezo ranch.",p:79,x:"bag"},
-  {n:"Super Jocho",d:"Salchicha jumbo 100% res con cinco quesos, cebollitas y jalapeños.",p:67}]},
+  {n:"Clásico",sin:["jamón", "queso suizo", "queso americano", "lechuga", "jitomate", "olivos", "mayonesa", "aderezo italiano", "pimienta"],d:"Jamón ahumado, queso suizo y americano, lechuga, jitomate y olivos.",p:57,x:"bag"},
+  {n:"Cheese lover",sin:["olivos", "jitomate", "mayonesa chipotle", "aderezo Thousand Island", "pimienta"],d:"Mezcla de seis quesos fundidos con aderezo Thousand Island.",p:69,x:"bag"},
+  {n:"Italiano",sin:["peperoni", "olivos", "salsa de tomate", "aceite de oliva", "finas hierbas", "pimienta"],d:"Mozzarella, peperoni, salsa italiana, olivos y finas hierbas.",p:69,x:"bag"},
+  {n:"Al pesto",sin:["pepino", "olivos", "salsa pesto", "aceite de oliva", "pimienta"],d:"Mozzarella, suizo, salsa pesto, pepino y olivos.",p:69,x:"bag"},
+  {n:"Doble pavo",sin:["queso panela", "lechuga", "jitomate", "pepino", "olivos", "mayonesa", "aderezo italiano", "pimienta"],d:"Jamón de pavo ahumado y pechuga de pavo con queso panela.",p:68,x:"bag"},
+  {n:"Supremo",sin:["cebollitas", "jalapeño", "aguacate", "queso suizo", "queso americano", "mayonesa", "pimienta"],d:"Res premium, cebollitas y jalapeño cristalizados en soya, aguacate.",p:79,x:"bag"},
+  {n:"BBQ",sin:["salsa barbecue", "aguacate", "olivos", "queso suizo", "queso americano", "mayonesa", "pimienta"],d:"Res premium en salsa barbecue, queso suizo, aguacate y olivos.",p:79,x:"bag"},
+  {n:"Campirano",sin:["salsa de piña y habanero", "pepino", "queso americano", "mayonesa", "pimienta"],d:"Pollo al mezquite con salsa de piña y habanero, queso americano.",p:83,x:"bag"},
+  {n:"Del mar",sin:["surimi", "queso suizo", "lechuga", "pepino", "salsa de frambuesa al chipotle", "mayonesa", "pimienta"],d:"Tilapia y surimi a las finas hierbas, queso suizo y frambuesa al chipotle.",p:93,x:"bag"},
+  {n:"Criollo (Uruguay)",sin:["tomates deshidratados", "queso suizo", "salsa uruguaya", "mayonesa", "pimienta"],d:"Roast beef importado, queso suizo, tomates deshidratados y salsa uruguaya.",p:88,x:"bag"},
+  {n:"Ranchero",sin:["tocino", "vegetales", "aderezo ranch"],d:"Pollo con tocino, vegetales frescos y aderezo ranch.",p:79,x:"bag"},
+  {n:"Super Jocho",sin:["cebollitas", "jitomate", "jalapeños", "pimienta"],d:"Salchicha jumbo 100% res con cinco quesos, cebollitas y jalapeños.",p:67}]},
  {e:"🥗",c:"Ensaladas",pr:{t:"¡Complementa tu ensalada!",l:[["Pechuga de pollo a las hierbas","$40"],["Filete fresco de tilapia","$49"]]},i:[
-  {n:"El Beneficio",d:"Lechuga, fresas, piña en almíbar, arándanos, panela y aderezo de tamarindo.",p:69,x:"ens"},
-  {n:"Alegría",d:"Cuatro quesos, manzana, pera, arándanos y vinagreta de frambuesa al chipotle.",p:72,x:"ens"},
-  {n:"Verde",d:"Vegetales verdes, aguacate, mozzarella y panela con pechuga de pollo.",p:93,x:"ens"}]},
+  {n:"El Beneficio",sin:["jitomate", "zanahoria", "pimiento verde", "fresas", "piña", "arándanos", "queso panela", "crutones"],d:"Lechuga, fresas, piña en almíbar, arándanos, panela y aderezo de tamarindo.",p:69,x:"ens"},
+  {n:"Alegría",sin:["zanahoria", "manzana", "pera", "arándanos", "queso panela", "crutones"],d:"Cuatro quesos, manzana, pera, arándanos y vinagreta de frambuesa al chipotle.",p:72,x:"ens"},
+  {n:"Verde",sin:["aguacate", "mozzarella", "panela", "pollo"],d:"Vegetales verdes, aguacate, mozzarella y panela con pechuga de pollo.",p:93,x:"ens"}]},
  {e:"🍟",c:"Tapas y snacks",i:[
-  {n:"Tapa Mar & Tierra",d:"Surimi a las finas hierbas, mozzarella, aguacate y tomate deshidratado.",p:78},
-  {n:"Tapas italianas",d:"Salsa de tomate, mozzarella, peperoni y olivos.",p:68},
-  {n:"Deli Deli (dulces)",d:"Queso Philadelphia, pera, granola y miel de maple.",p:68},
-  {n:"Papas a la francesa",p:43},
+  {n:"Tapa Mar & Tierra",sin:["surimi", "aguacate", "tomate deshidratado"],d:"Surimi a las finas hierbas, mozzarella, aguacate y tomate deshidratado.",p:78},
+  {n:"Tapas italianas",sin:["peperoni", "olivos"],d:"Salsa de tomate, mozzarella, peperoni y olivos.",p:68},
+  {n:"Deli Deli (dulces)",sin:["pera", "granola", "miel de maple"],d:"Queso Philadelphia, pera, granola y miel de maple.",p:68},
+  {n:"Papas a la francesa",sin:["sal", "pimienta"],p:43},
   {n:"Papas con queso",d:"Bañadas en mezcla de cinco quesos.",p:55},
   {n:"Deditos de queso",d:"Mozzarella empanizado y crujiente.",p:73}]},
  {e:"🍰",c:"Postres",i:[
   {n:"Pastel doble chocolate",p:47},
   {n:"Galletas tradicionales",tag:"a la leña",d:"Horneadas a la leña. Pregunta disponibilidad.",p:23,o:[{t:"Tipo",o:["Polvorones de naranja","Doraditos de limón","Doraditos de mantequilla","Rosquillas de requesón","Bizcochos glaseados","Marranitos de panela","Tlaxcales de maíz"]}]},
-  {n:"Helado",d:"Bowl de fresa, vainilla y chocolate con fresas, chocolate y caramelo.",p:63},
+  {n:"Helado",sin:["fresas", "chocolate rallado", "caramelo"],d:"Bowl de fresa, vainilla y chocolate con fresas, chocolate y caramelo.",p:63},
   {n:"Afogato",d:"Helado de vainilla bañado en expreso recién extraído.",p:45},
-  {n:"Cuernito salado",d:"Croissant con jamón ahumado, manchego, lechuga y jitomate.",p:47},
+  {n:"Cuernito salado",sin:["jamón", "lechuga", "jitomate", "aderezo", "pimienta"],d:"Croissant con jamón ahumado, manchego, lechuga y jitomate.",p:47},
   {n:"Cuernito dulce",d:"Croissant con queso Philadelphia y el relleno que elijas.",p:47,o:[{t:"Relleno",o:["Fresa","Zarzamora","Frambuesa","Blueberry","Cajeta","Nutella","Lechera","Salsa de caramelo"]}]}]}
 ];
 let k=0; C.forEach(c=>c.i.forEach(it=>{it.id="i"+(k++);it.e=c.e;it.c=c.c}));
 const ALL=Object.fromEntries(C.flatMap(c=>c.i).map(i=>[i.id,i]));
 const MODES=[["Aquí","🪑","En el local"],["Para llevar","🛍️","Pasas por él"],["A domicilio","🛵","Te lo llevamos"]];
-const TIPS={Café:["Sin azúcar","Poca azúcar","Azúcar aparte","Bien caliente","Tibio","Espuma extra"],Calientito:["Sin azúcar","Poca azúcar","Bien caliente","Tibio","Sin bombones"],Frappés:["Poco hielo","Sin crema batida","Extra crema batida","Menos dulce"],Refrescantes:["Poco hielo","Sin hielo","Bien frío","Sin popote"],Bar:["Poco hielo","Sin hielo","Bien frío","Sin popote"],Crepas:["Bien doradita","Partida a la mitad","Sin crema batida"],Postres:["Partido a la mitad","Para compartir","Sin crema batida"],_:["Sin cebolla","Sin jitomate","Aderezo aparte","Sin picante","Bien dorado","Partido a la mitad"]};
+const TIPS={Café:["Sin azúcar","Poca azúcar","Azúcar aparte","Bien caliente","Tibio"],Calientito:["Sin azúcar","Poca azúcar","Bien caliente","Tibio"],Frappés:["Poco hielo","Menos dulce"],Refrescantes:["Poco hielo","Sin hielo","Sin popote"],Bar:["Poco hielo","Sin hielo","Sin popote"],Crepas:["Bien doradita","Partida a la mitad"],Baguettes:["Partido a la mitad","Aderezos aparte","Bien doradito"],Ensaladas:["Aderezo aparte"],"Tapas y snacks":["Para compartir","Bien doraditas"],Postres:["Para compartir","Partido a la mitad"],_:[]};
 
 let cart=[],mode="Aquí",name="",dir="",ref="",loc=null,locSrc="";
 try{const s=JSON.parse(localStorage.getItem("eb-cart2")||"null");if(s&&Array.isArray(s.cart)){cart=s.cart.filter(x=>ALL[x.id]);mode=s.mode||mode;name=s.name||"";dir=s.dir||"";ref=s.ref||"";if(Array.isArray(s.loc)){loc=s.loc;locSrc=s.locSrc||"mapa"}}}catch(e){}
@@ -507,8 +511,10 @@ function itemSheet(id,idx){
    ${it.s?`<div class="blk"><span class="lbl">📏 Tamaño</span><div class="sz" id="sz" style="grid-template-columns:repeat(${it.s.length},minmax(0,1fr))">${it.s.map((z,i)=>{const [a,ml]=z[0].split(" · ");return `<button type="button" data-v="${i}" aria-pressed="${i==si}">${cupish?cup(i,/Café|Calientito/.test(it.c)):""}<b>${a}</b>${ml?`<small>${ml}</small>`:""}<em>${mny(z[1])}</em></button>`}).join("")}</div></div>`:""}
    ${(it.o||[]).map((g,gi)=>`<div class="blk"><span class="lbl">${g.t.includes("Base")?"🥛":"🎨"} ${g.t} <small>· elige uno</small></span><div class="pills" data-g="${gi}">${g.o.map(o=>`<button type="button" data-v="${esc(o)}" aria-pressed="${op[gi]===o}"><i aria-hidden="true">✓</i>${o}</button>`).join("")}</div></div>`).join("")}
    ${extras.length?`<div class="blk"><span class="lbl">✨ Extras <small>· opcional</small></span><div class="exs" id="ex">${extras.map((e,i)=>`<button type="button" data-v="${i}" aria-pressed="${ex.includes(i)}"><span>${e[0]}</span><small>${e[1]?"+"+mny(e[1]):"gratis"}</small><i aria-hidden="true"></i></button>`).join("")}</div></div>`:""}
-   <div class="blk"><span class="lbl">📝 ¿Cómo lo quieres? <small>· opcional</small></span>
-    <div class="tips">${tips.map((t,i)=>`<button type="button" data-t="${t}" class="t${i%3}">${t}</button>`).join("")}</div>
+   ${it.sin?`<div class="blk"><span class="lbl">🚫 ¿Le quitamos algo? <small>· opcional</small></span>
+    <div class="tips wrap">${it.sin.map(x=>`<button type="button" data-t="Sin ${esc(x)}" class="t3">Sin ${esc(x)}</button>`).join("")}</div></div>`:""}
+   <div class="blk"><span class="lbl">📝 ${it.sin?"¿Algo más?":"¿Cómo lo quieres?"} <small>· opcional</small></span>
+    ${tips.length?`<div class="tips">${tips.map((t,i)=>`<button type="button" data-t="${t}" class="t${i%3}">${t}</button>`).join("")}</div>`:""}
     <div id="mx" hidden><div class="seg2" id="mxo"><button type="button" data-v="0" aria-pressed="true">Todos iguales</button><button type="button" data-v="1" aria-pressed="false">Cada uno distinto</button></div></div>
     <div id="notes"></div>
    </div>
@@ -636,9 +642,24 @@ function cartSheet(){
   $("send").onclick=()=>{
     if(!name.trim()){$("er").textContent=mode=="Aquí"?"Escribe tu nombre y número de mesa.":"Escribe tu nombre para saber de quién es el pedido.";$("nm").focus();return}
     if(mode==="A domicilio"&&!dir.trim()&&!loc){$("er").textContent="Comparte tu ubicación o escribe tu dirección para la entrega.";$("dr").focus();return}
-    const msg=["*Pedido · El Beneficio*",(mode=="Aquí"?"Nombre y mesa: ":"Nombre: ")+name.trim(),"Entrega: "+MODES.find(z=>z[0]==mode)[1]+" "+mode,...(mode==="A domicilio"?["",dir.trim()?"📍 Dirección: "+dir.trim():"",ref.trim()?"Referencias: "+ref.trim():"",loc?(locSrc==="gps"?"📍 Ubicación actual: ":"🗺️ Punto de entrega: ")+"https://maps.google.com/?q="+loc.join(","):""].filter(Boolean):[]),"",
-     ...cart.map(x=>`• ${x.q} × ${ALL[x.id].n} — ${money(x.q*unit(x))}`+(detail(x)?`\n   ${detail(x)}`:"")+(x.note?`\n   Nota: ${x.note}`:"")),
-     "","*Total: "+money(t)+"*"].join("\n");
+    const L="━━━━━━━━━━━━━━━",M=MODES.find(z=>z[0]==mode),nItems=cart.reduce((a,x)=>a+x.q,0);
+    const lines=cart.map((x,i)=>{const it=ALL[x.id],o=[];
+      if(it.s){const z=it.s[x.si][0].split(" · ");o.push("📏 Tamaño: "+z[0]+(z[1]?" ("+z[1]+")":""))}
+      (x.op||[]).forEach((v,gi)=>{if(v)o.push("🎨 "+it.o[gi].t.replace(" sin costo","")+": "+v)});
+      (x.ex||[]).forEach(j=>{const e=X[it.x][j];o.push("➕ "+e[0]+(e[1]?" ("+money(e[1])+")":""))});
+      if(x.note)o.push("✏️ _"+x.note.replace(/[_*~`]/g,"")+"_");
+      return `${it.e} *${x.q}× ${it.n.toUpperCase()}* — ${money(x.q*unit(x))}`+(o.length?"\n"+o.map(z=>"     "+z).join("\n"):"")});
+    const dom=mode==="A domicilio"?[L,"📍 *DATOS DE ENTREGA*",dir.trim()?"🏠 *Dirección:* "+dir.trim():"",ref.trim()?"🔎 *Referencias:* "+ref.trim():"",loc?(locSrc==="gps"?"📲 *Ubicación del cliente:*":"🗺️ *Punto marcado en el mapa:*")+"\nhttps://maps.google.com/?q="+loc.join(","):""].filter(Boolean):[];
+    const msg=["☕ *NUEVO PEDIDO · EL BENEFICIO*",L,
+      "👤 *Cliente:* "+name.trim(),
+      M[1]+" *Entrega:* "+mode,
+      L,"🧾 *PEDIDO*","",
+      lines.join("\n\n"),
+      "",L,
+      `💰 *TOTAL: ${money(t)}*`,
+      `_${nItems} ${nItems==1?"producto":"productos"}_`,
+      ...dom,
+      L,"_Enviado desde el menú digital de El Beneficio_"].join("\n");
     const url="https://wa.me/"+WA+"?text="+encodeURIComponent(msg);
     open(`<div class="ok"><div class="ic" aria-hidden="true">✓</div><h2>¡Pedido listo!</h2><p class="d">Toca el botón para mandarlo por WhatsApp.</p></div>
      <div class="row"><a class="btn" href="${url}" target="_blank" rel="noopener">Abrir WhatsApp</a></div>
@@ -654,7 +675,7 @@ $("openCart").onclick=cartSheet;
 $("q").addEventListener("input",drawMenu);
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(+b.dataset.i)});
 refresh();
-{const APP_VER="1.6";
+{const APP_VER="1.8";
  if("serviceWorker" in navigator&&location.protocol!=="file:"){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{})}
  let busy=false;
  const chk=()=>{if(busy||location.protocol==="file:")return;busy=true;
