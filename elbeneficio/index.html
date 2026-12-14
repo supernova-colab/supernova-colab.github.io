@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self' https://nominatim.openstreetmap.org; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>El Beneficio · Menú</title>
 <meta name="claude:search" content="Menú digital para pedir en El Beneficio, cafetería de Teocelo. Se eligen bebidas, frappés, crepas, baguettes y más por categoría o con el buscador, se escoge tamaño, sabor y extras, se agrega una nota y se envía el pedido por WhatsApp. Diseño en turquesa y café con foto de granos de café, pensado para celular.">
@@ -248,6 +248,24 @@ textarea{min-height:84px;resize:vertical}
 .la{display:flex;gap:18px;margin-top:8px}
 .la a,.la button{background:none;border:0;padding:4px 0;color:var(--teal);font-weight:700;font-size:14px;min-height:32px}
 .la button{color:#b4412f}
+.lopts{display:grid;gap:10px}
+.loc.l2{border-color:var(--brown);background:#fbf1e6;color:var(--brown)}
+.la{flex-wrap:wrap;column-gap:16px;row-gap:0}
+.la .lm{color:var(--teal)}
+.msheet{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+.mh{text-align:center}.mh h2{font-size:30px;color:var(--teal);line-height:1.3}.mh p{margin:0;color:var(--mute);font-size:21px;line-height:1.1}
+.ms{display:flex;gap:8px;margin-top:14px}
+.ms input{flex:1;font:inherit;font-size:16px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.ms button{width:52px;border-radius:14px;border:0;background:var(--tealbg);font-size:20px}
+.mres{display:grid;gap:6px;margin-top:8px}
+.mres button{text-align:left;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:14px}
+.mm{margin:4px 0;color:var(--mute);font-size:14px}
+.mapw{position:relative;margin-top:12px;border-radius:20px;overflow:hidden;border:1.5px solid var(--line);height:min(48vh,420px);background:#e9efe9}
+#map{position:absolute;inset:0}
+.mpin{position:absolute;left:50%;top:50%;font-size:40px;line-height:1;transform:translate(-50%,-100%);z-index:500;pointer-events:none;transition:transform .2s}
+.mv .mpin{transform:translate(-50%,-120%)}
+.mshadow{position:absolute;left:50%;top:50%;width:14px;height:6px;margin:-3px 0 0 -7px;border-radius:50%;background:rgba(0,0,0,.3);z-index:499;pointer-events:none}
+.mgps{position:absolute;right:12px;bottom:12px;z-index:600;width:46px;height:46px;border-radius:50%;border:0;background:#fff;color:var(--teal);font-size:24px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
 .or{display:flex;align-items:center;gap:12px;margin:18px 0 0;color:var(--mute);font-size:13px}
 .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
 [hidden]{display:none!important}
@@ -418,9 +436,9 @@ const ALL=Object.fromEntries(C.flatMap(c=>c.i).map(i=>[i.id,i]));
 const MODES=[["Aquí","🪑","En el local"],["Para llevar","🛍️","Pasas por él"],["A domicilio","🛵","Te lo llevamos"]];
 const TIPS={Café:["Sin azúcar","Poca azúcar","Azúcar aparte","Bien caliente","Tibio","Espuma extra"],Calientito:["Sin azúcar","Poca azúcar","Bien caliente","Tibio","Sin bombones"],Frappés:["Poco hielo","Sin crema batida","Extra crema batida","Menos dulce"],Refrescantes:["Poco hielo","Sin hielo","Bien frío","Sin popote"],Bar:["Poco hielo","Sin hielo","Bien frío","Sin popote"],Crepas:["Bien doradita","Partida a la mitad","Sin crema batida"],Postres:["Partido a la mitad","Para compartir","Sin crema batida"],_:["Sin cebolla","Sin jitomate","Aderezo aparte","Sin picante","Bien dorado","Partido a la mitad"]};
 
-let cart=[],mode="Aquí",name="",dir="",ref="",loc=null;
-try{const s=JSON.parse(localStorage.getItem("eb-cart2")||"null");if(s&&Array.isArray(s.cart)){cart=s.cart.filter(x=>ALL[x.id]);mode=s.mode||mode;name=s.name||"";dir=s.dir||"";ref=s.ref||""}}catch(e){}
-const save=()=>{try{localStorage.setItem("eb-cart2",JSON.stringify({cart,mode,name,dir,ref}))}catch(e){}};
+let cart=[],mode="Aquí",name="",dir="",ref="",loc=null,locSrc="";
+try{const s=JSON.parse(localStorage.getItem("eb-cart2")||"null");if(s&&Array.isArray(s.cart)){cart=s.cart.filter(x=>ALL[x.id]);mode=s.mode||mode;name=s.name||"";dir=s.dir||"";ref=s.ref||"";if(Array.isArray(s.loc)){loc=s.loc;locSrc=s.locSrc||"mapa"}}}catch(e){}
+const save=()=>{try{localStorage.setItem("eb-cart2",JSON.stringify({cart,mode,name,dir,ref,loc,locSrc}))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>"$"+n.toLocaleString("es-MX");
 const mny=n=>`<span class="pz"><i>$</i>${n.toLocaleString("es-MX")}</span>`;
@@ -535,6 +553,41 @@ function itemSheet(id,idx){
   };
 }
 
+let LP=null;
+const loadLeaflet=()=>LP||(LP=new Promise((ok,no)=>{const l=document.createElement("link");l.rel="stylesheet";l.href="lib/leaflet.css";document.head.append(l);
+  const sc=document.createElement("script");sc.src="lib/leaflet.js";sc.onload=()=>ok(window.L);sc.onerror=()=>{LP=null;no()};document.head.append(sc)}));
+const TEOCELO=[19.3858,-96.9736];
+function mapSheet(){
+  open(`<div class="mh"><span class="kick">Entrega a domicilio</span><h2 class="script">¿A dónde lo llevamos?</h2><p class="hw">mueve el mapa hasta el punto exacto ✍️</p></div>
+   <form id="mf" class="ms" role="search"><input type="search" id="mq" placeholder="Busca calle, colonia o lugar…" autocomplete="off" enterkeyhint="search"><button type="submit" aria-label="Buscar">🔎</button></form>
+   <div id="mr" class="mres"></div>
+   <div class="mapw"><div id="map" aria-label="Mapa para elegir el punto de entrega"></div><span class="mpin" aria-hidden="true">📍</span><span class="mshadow" aria-hidden="true"></span><button type="button" id="mgps" class="mgps" aria-label="Ir a donde estoy">◎</button></div>
+   <div class="err" id="er" role="alert"></div>
+   <div class="row" style="margin-top:12px"><button type="button" class="btn g" id="mb">Volver</button><button type="button" class="btn" id="mc">Confirmar este punto</button></div>`,"msheet");
+  $("mb").onclick=()=>{cartSheet();setTimeout(()=>{const d=$("dom");if(d)d.scrollIntoView({block:"start"})},50)};
+  loadLeaflet().then(L=>{
+    if(!$("map"))return;
+    const map=L.map("map",{zoomControl:false,attributionControl:true}).setView(loc?loc.map(Number):TEOCELO,loc?17:15);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+    L.control.zoom({position:"bottomleft"}).addTo(map);
+    const w=$("map").parentNode;map.on("movestart",()=>w.classList.add("mv"));map.on("moveend",()=>w.classList.remove("mv"));
+    setTimeout(()=>map.invalidateSize(),350);
+    $("mgps").onclick=()=>{if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(p=>map.setView([p.coords.latitude,p.coords.longitude],17),()=>{$("er").textContent="No se pudo obtener tu ubicación."},{enableHighAccuracy:true,timeout:12000})};
+    $("mf").onsubmit=e=>{e.preventDefault();const q=$("mq").value.trim();if(!q)return;$("mr").innerHTML=`<p class="mm">Buscando…</p>`;
+      fetch("https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=mx&accept-language=es&viewbox=-97.25,19.65,-96.7,19.15&q="+encodeURIComponent(q)).then(r=>r.json()).then(js=>{
+        if(!js.length){$("mr").innerHTML=`<p class="mm">No encontramos ese lugar. Prueba con otra palabra o mueve el mapa.</p>`;return}
+        $("mr").innerHTML=js.map((r,i)=>`<button type="button" data-i="${i}">📍 ${esc(r.display_name.split(",").slice(0,3).join(","))}</button>`).join("");
+        $("mr").onclick=ev=>{const b=ev.target.closest("button");if(!b)return;const r=js[+b.dataset.i];map.setView([+r.lat,+r.lon],17);$("mr").innerHTML=""}
+      }).catch(()=>{$("mr").innerHTML=`<p class="mm">No se pudo buscar ahorita. Mueve el mapa a mano.</p>`})};
+    $("mc").onclick=()=>{const c=map.getCenter();loc=[c.lat.toFixed(6),c.lng.toFixed(6)];locSrc="mapa";save();
+      const done=()=>{cartSheet();toast("🗺️ Punto de entrega guardado");setTimeout(()=>{const d=$("dom");if(d)d.scrollIntoView({behavior:"smooth",block:"start"})},80)};
+      if(dir.trim())return done();
+      $("mc").textContent="Guardando…";
+      Promise.race([fetch(`https://nominatim.openstreetmap.org/reverse?format=json&accept-language=es&zoom=18&lat=${loc[0]}&lon=${loc[1]}`).then(r=>r.json()),new Promise(r=>setTimeout(()=>r(null),3500))])
+       .then(j=>{const a=j&&j.address;if(a){const t=[[a.road,a.house_number].filter(Boolean).join(" "),a.neighbourhood||a.suburb||"",a.town||a.city||a.village||""].filter(Boolean).join(", ");if(t){dir=t;save()}}}).catch(()=>{}).finally(done)};
+  }).catch(()=>{$("er").textContent="No se pudo cargar el mapa. Revisa tu internet o escribe la dirección."});
+}
+
 function cartSheet(){
   if(!cart.length){close();return}
   const t=cart.reduce((a,x)=>a+x.q*unit(x),0);
@@ -565,14 +618,16 @@ function cartSheet(){
   $("md").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;mode=b.dataset.v;save();$("md").querySelectorAll("button").forEach(o=>o.setAttribute("aria-pressed",o===b));
     $("dom").hidden=mode!=="A domicilio";$("er").textContent="";$("nml").textContent=mode=="Aquí"?"Tu nombre y mesa":"Tu nombre";$("nm").placeholder=mode=="Aquí"?"Ej. Ana · Mesa 4":"Ej. Ana López";
     if(mode==="A domicilio")setTimeout(()=>$("dom").scrollIntoView({behavior:"smooth",block:"start"}),60)});
-  const drawLoc=(msg)=>{$("lc").innerHTML=loc?`<div class="lok"><span class="pin" aria-hidden="true">📍</span><div><b>¡Ubicación lista!</b><small>El repartidor llegará directo a este punto.</small><div class="la"><a href="https://maps.google.com/?q=${loc.join(",")}" target="_blank" rel="noopener">Ver en el mapa</a><button type="button" id="lx">Quitar</button></div></div></div>`
-     :`<button type="button" class="loc" id="gl"><span class="pin p2" aria-hidden="true">📍</span><span><b>Compartir mi ubicación</b><small id="gls">${msg||"Toca y acepta el permiso del teléfono"}</small></span></button>`;
-    if(loc)$("lx").onclick=()=>{loc=null;drawLoc()};else $("gl").onclick=getLoc};
+  const drawLoc=(msg)=>{$("lc").innerHTML=loc?`<div class="lok"><span class="pin" aria-hidden="true">${locSrc==="gps"?"📍":"🗺️"}</span><div><b>${locSrc==="gps"?"¡Tu ubicación está lista!":"¡Punto de entrega elegido!"}</b><small>${locSrc==="gps"?"Lo llevamos a donde estás ahorita.":"Lo llevamos al punto que marcaste en el mapa."}</small><div class="la"><a href="https://maps.google.com/?q=${loc.join(",")}" target="_blank" rel="noopener">Ver</a><button type="button" id="lm" class="lm">Cambiar en el mapa</button><button type="button" id="lx">Quitar</button></div></div></div>`
+     :`<div class="lopts"><button type="button" class="loc" id="gl"><span class="pin p2" aria-hidden="true">📍</span><span><b>Donde estoy ahorita</b><small id="gls">${msg||"Usa la ubicación de tu teléfono"}</small></span></button>
+       <button type="button" class="loc l2" id="lm"><span class="pin" aria-hidden="true">🗺️</span><span><b>En otro lugar</b><small>¿Es para alguien más? Márcalo en el mapa</small></span></button></div>`;
+    $("lm").onclick=()=>{save();mapSheet()};
+    if(loc)$("lx").onclick=()=>{loc=null;locSrc="";save();drawLoc()};else $("gl").onclick=getLoc};
   const getLoc=()=>{
-    const fail=()=>{drawLoc("No se pudo obtener. Activa la ubicación o escribe tu dirección abajo.");$("gl").classList.add("bad")};
+    const fail=()=>{drawLoc("No se pudo. Activa la ubicación, márcalo en el mapa o escribe la dirección.");$("gl").classList.add("bad")};
     if(!navigator.geolocation)return fail();
     $("gls").textContent="Buscando tu ubicación…";$("gl").classList.add("busy");
-    try{navigator.geolocation.getCurrentPosition(p=>{loc=[p.coords.latitude.toFixed(6),p.coords.longitude.toFixed(6)];drawLoc();$("er").textContent="";toast("📍 Ubicación agregada")},fail,{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}catch(e){fail()}};
+    try{navigator.geolocation.getCurrentPosition(p=>{loc=[p.coords.latitude.toFixed(6),p.coords.longitude.toFixed(6)];locSrc="gps";save();drawLoc();$("er").textContent="";toast("📍 Ubicación agregada")},fail,{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}catch(e){fail()}};
   drawLoc();
   $("dr").oninput=e=>{dir=e.target.value;save();$("er").textContent=""};
   $("rf").oninput=e=>{ref=e.target.value;save()};
@@ -581,7 +636,7 @@ function cartSheet(){
   $("send").onclick=()=>{
     if(!name.trim()){$("er").textContent=mode=="Aquí"?"Escribe tu nombre y número de mesa.":"Escribe tu nombre para saber de quién es el pedido.";$("nm").focus();return}
     if(mode==="A domicilio"&&!dir.trim()&&!loc){$("er").textContent="Comparte tu ubicación o escribe tu dirección para la entrega.";$("dr").focus();return}
-    const msg=["*Pedido · El Beneficio*",(mode=="Aquí"?"Nombre y mesa: ":"Nombre: ")+name.trim(),"Entrega: "+MODES.find(z=>z[0]==mode)[1]+" "+mode,...(mode==="A domicilio"?["",dir.trim()?"📍 Dirección: "+dir.trim():"",ref.trim()?"Referencias: "+ref.trim():"",loc?"📍 Ubicación: https://maps.google.com/?q="+loc.join(","):""].filter(Boolean):[]),"",
+    const msg=["*Pedido · El Beneficio*",(mode=="Aquí"?"Nombre y mesa: ":"Nombre: ")+name.trim(),"Entrega: "+MODES.find(z=>z[0]==mode)[1]+" "+mode,...(mode==="A domicilio"?["",dir.trim()?"📍 Dirección: "+dir.trim():"",ref.trim()?"Referencias: "+ref.trim():"",loc?(locSrc==="gps"?"📍 Ubicación actual: ":"🗺️ Punto de entrega: ")+"https://maps.google.com/?q="+loc.join(","):""].filter(Boolean):[]),"",
      ...cart.map(x=>`• ${x.q} × ${ALL[x.id].n} — ${money(x.q*unit(x))}`+(detail(x)?`\n   ${detail(x)}`:"")+(x.note?`\n   Nota: ${x.note}`:"")),
      "","*Total: "+money(t)+"*"].join("\n");
     const url="https://wa.me/"+WA+"?text="+encodeURIComponent(msg);
@@ -599,7 +654,7 @@ $("openCart").onclick=cartSheet;
 $("q").addEventListener("input",drawMenu);
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(+b.dataset.i)});
 refresh();
-{const APP_VER="1.5";
+{const APP_VER="1.6";
  if("serviceWorker" in navigator&&location.protocol!=="file:"){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{})}
  let busy=false;
  const chk=()=>{if(busy||location.protocol==="file:")return;busy=true;
