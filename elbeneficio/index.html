@@ -310,29 +310,37 @@ function itemSheet(id,idx){
    ${it.s?`<span class="lbl">Tamaño</span><div class="opts" id="sz">${it.s.map((z,i)=>`<button type="button" data-v="${i}" aria-pressed="${i==si}">${z[0]}<small>${money(z[1])}</small></button>`).join("")}</div>`:""}
    ${(it.o||[]).map((g,gi)=>`<span class="lbl">${g.t} <small>· elige uno</small></span><div class="opts" data-g="${gi}">${g.o.map(o=>`<button type="button" data-v="${esc(o)}" aria-pressed="${op[gi]===o}">${o}</button>`).join("")}</div>`).join("")}
    ${extras.length?`<span class="lbl">Extras <small>· opcional</small></span><div class="opts" id="ex">${extras.map((e,i)=>`<button type="button" data-v="${i}" aria-pressed="${ex.includes(i)}">${e[0]}<small>${e[1]?"+"+money(e[1]):"sin costo"}</small></button>`).join("")}</div>`:""}
-   <label class="lbl" for="nt">Nota <small>· opcional</small></label>
-   <textarea id="nt" placeholder="Escribe cómo lo quieres…">${ed?esc(ed.note):""}</textarea>
-   <div class="chips">${TIPS.map(t=>`<button type="button" data-t="${t}">+ ${t}</button>`).join("")}</div>
    <span class="lbl">Cantidad</span>
    <div class="qty"><button type="button" id="m" aria-label="Menos">−</button><b id="qn"></b><button type="button" id="p" aria-label="Más">+</button></div>
+   <div id="mx" hidden><span class="lbl">¿Los quieres iguales?</span><div class="opts" id="mxo"><button type="button" style="flex:1;text-align:center" data-v="0" aria-pressed="true">Iguales</button><button type="button" style="flex:1;text-align:center" data-v="1" aria-pressed="false">Cada uno distinto</button></div></div>
+   <div id="notes"></div>
+   <div class="chips">${TIPS.map(t=>`<button type="button" data-t="${t}">+ ${t}</button>`).join("")}</div>
    <div class="err" id="er"></div>
    <div class="row" style="margin-top:12px"><button type="button" class="btn g" id="x">${ed?"Volver":"Cancelar"}</button><button type="button" class="btn" id="ok"></button></div>`);
-  const upd=()=>{$("qn").textContent=q;$("ok").textContent=(ed?"Guardar · ":"Agregar · ")+money(q*unit({id,si,ex}))};upd();
+  let diff=false,last=null;const vals=[ed?ed.note:""];
+  const keep=()=>sheet.querySelectorAll("#notes textarea").forEach((t,i)=>vals[i]=t.value);
+  const drawNotes=()=>{keep();$("mx").hidden=!!ed||q<2;if(q<2)diff=false;
+    const n=diff?q:1;
+    $("notes").innerHTML=Array.from({length:n},(_,i)=>`<label class="lbl" for="nt${i}">${diff?`${it.n} ${i+1}`:"Nota"} <small>· opcional</small></label><textarea id="nt${i}" data-k="${i}" placeholder="${diff?(i?"Ej. sin jitomate ni cebolla":"Ej. con todo"):"Escribe cómo lo quieres…"}">${esc(vals[i]||"")}</textarea>`).join("");
+    last=$("nt0")};
+  $("notes").addEventListener("focusin",e=>{if(e.target.tagName==="TEXTAREA")last=e.target});
+  $("mxo").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;diff=b.dataset.v==="1";$("mxo").querySelectorAll("button").forEach(o=>o.setAttribute("aria-pressed",o===b));drawNotes();if(diff)$("nt1").focus()});
+  const upd=()=>{drawNotes();$("qn").textContent=q;$("ok").textContent=(ed?"Guardar · ":"Agregar · ")+money(q*unit({id,si,ex}))};upd();
   $("m").onclick=()=>{if(q>1){q--;upd()}};$("p").onclick=()=>{q++;upd()};
   const pick=(box,fn)=>box&&box.addEventListener("click",e=>{const b=e.target.closest("button");if(b){fn(b,box);upd()}});
   pick($("sz"),(b,box)=>{si=+b.dataset.v;box.querySelectorAll("button").forEach(o=>o.setAttribute("aria-pressed",o===b))});
   sheet.querySelectorAll("[data-g]").forEach(box=>pick(box,b=>{op[+box.dataset.g]=b.dataset.v;box.querySelectorAll("button").forEach(o=>o.setAttribute("aria-pressed",o===b));$("er").textContent=""}));
   pick($("ex"),b=>{const v=+b.dataset.v;ex=ex.includes(v)?ex.filter(z=>z!==v):[...ex,v].sort();b.setAttribute("aria-pressed",ex.includes(v))});
-  sheet.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const a=$("nt"),t=b.dataset.t;a.value=a.value.trim()?a.value.trim()+", "+t.toLowerCase():t});
+  sheet.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const a=last||$("nt0"),t=b.dataset.t;a.value=a.value.trim()?a.value.trim()+", "+t.toLowerCase():t});
   $("x").onclick=ed?cartSheet:close;
   $("ok").onclick=()=>{
     const miss=(it.o||[]).findIndex((g,gi)=>!op[gi]);
     if(miss>-1){$("er").textContent="Elige "+it.o[miss].t.toLowerCase().replace(" sin costo","")+" para continuar.";sheet.querySelector(`[data-g="${miss}"]`).scrollIntoView({behavior:"smooth",block:"center"});return}
-    const note=$("nt").value.trim(),line={id,q,si,op,ex,note};
-    if(ed){cart[idx]=line}else{
-      const key=JSON.stringify([id,si,op,ex,note]),same=cart.find(x=>JSON.stringify([x.id,x.si,x.op,x.ex,x.note])===key);
-      same?same.q+=q:cart.push(line);
-    }
+    keep();
+    const put=(qq,note)=>{const key=JSON.stringify([id,si,op,ex,note]),same=cart.find(x=>JSON.stringify([x.id,x.si,x.op,x.ex,x.note])===key);same?same.q+=qq:cart.push({id,q:qq,si,op:[...op],ex:[...ex],note})};
+    if(ed){cart[idx]={id,q,si,op,ex,note:(vals[0]||"").trim()}}
+    else if(diff){for(let i=0;i<q;i++)put(1,(vals[i]||"").trim())}
+    else put(q,(vals[0]||"").trim());
     refresh();if(ed)cartSheet();else{close();popBar()}
   };
 }
