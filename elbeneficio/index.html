@@ -224,6 +224,58 @@ textarea{min-height:84px;resize:vertical}
 .vac.on{color:#fff;background:#b4412f;border-radius:12px;padding:0 14px}
 .toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translate(-50%,-140%);background:var(--brown);color:#fff;padding:10px 18px;border-radius:999px;font-weight:500;font-size:15px;z-index:40;transition:transform .3s;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 .toast.on{transform:translate(-50%,0)}
+.isheet{padding-top:10px;background:#fff}
+.isheet .grab{position:relative;z-index:2}
+.ih{position:relative;margin:-22px -22px 6px;padding:34px 22px 22px;background:linear-gradient(135deg,#fbe7a1 0%,#f8c9a8 55%,#f3b4a4 100%);border-radius:26px 26px 22px 22px;overflow:hidden}
+.ih::after{content:"";position:absolute;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.35);right:-50px;bottom:-70px}
+.ih>*{position:relative;z-index:1}
+.ie{font-size:52px;display:block;line-height:1;margin-bottom:10px;animation:bob 2.4s ease-in-out infinite;filter:drop-shadow(0 6px 8px rgba(74,42,31,.2))}
+.ih h2{font-family:Archivo,sans-serif;font-weight:800;text-transform:uppercase;font-size:24px;color:var(--brown);padding-right:40px}
+.ih .d{color:#5c4038}
+.ip{display:inline-block;margin-top:12px;background:#fff;color:var(--teal);font-weight:800;font-size:20px;border-radius:12px;padding:4px 14px;box-shadow:0 4px 12px rgba(74,42,31,.12)}
+.xc{position:absolute;right:14px;top:14px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.75);font-size:16px;color:var(--brown)}
+.blk{margin-top:22px;animation:in .4s ease both}
+.blk:nth-of-type(3){animation-delay:.05s}.blk:nth-of-type(4){animation-delay:.1s}.blk:nth-of-type(5){animation-delay:.15s}
+.blk .lbl{margin:0 0 12px;font-size:16px}
+.sz{display:grid;gap:10px}
+.sz button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;min-height:96px;padding:12px 6px;border-radius:18px;border:1.5px solid var(--line);background:#fff;color:var(--teal);transition:background .2s,color .2s,transform .2s}
+.sz button b{color:var(--ink);font-size:15px;margin-top:4px}.sz button small{color:var(--mute);font-size:12px}.sz button em{font-style:normal;font-weight:700;color:var(--teal);font-size:15px}
+.sz button[aria-pressed=true]{background:var(--tealbg);border-color:var(--tealbg);color:#fff;transform:translateY(-3px);box-shadow:0 10px 20px rgba(23,128,141,.25)}
+.sz button[aria-pressed=true] b,.sz button[aria-pressed=true] em{color:#fff}.sz button[aria-pressed=true] small{color:#d8f1f3}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pills button{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:500}
+.pills i{width:0;overflow:hidden;font-style:normal;transition:width .2s;color:var(--lime)}
+.pills button[aria-pressed=true]{background:var(--brown);border-color:var(--brown);color:#fff}
+.pills button[aria-pressed=true] i{width:14px}
+.exs{display:grid;gap:8px}
+.exs button{display:flex;align-items:center;gap:10px;min-height:54px;padding:0 14px 0 16px;border-radius:16px;border:1.5px solid var(--line);background:#fff;text-align:left}
+.exs span{flex:1;font-weight:500}.exs small{color:var(--teal);font-weight:700}
+.exs i{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;transition:all .2s}
+.exs button[aria-pressed=true]{border-color:var(--tealbg);background:#eef8f9}
+.exs button[aria-pressed=true] i{background:var(--tealbg);border-color:var(--tealbg)}
+.exs button[aria-pressed=true] i::after{content:"✓";color:#fff;font-size:14px;font-weight:700}
+.tips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin:0 -22px 12px;padding-inline:22px;scrollbar-width:none}
+.tips::-webkit-scrollbar{display:none}
+.tips button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:0;font-size:14px;font-weight:500;color:var(--brown);transition:transform .2s}
+.tips .t0{background:#fbedb5}.tips .t1{background:#fbd9cf}.tips .t2{background:#d6eef0}
+.tips button.on{background:var(--brown);color:#fff}
+.tips button.on::before{content:"✓ "}
+.seg2{display:flex;gap:6px;background:var(--soft);padding:4px;border-radius:14px;margin-bottom:12px}
+.seg2 button{flex:1;min-height:42px;border:0;border-radius:11px;background:transparent;font-weight:500}
+.seg2 button[aria-pressed=true]{background:#fff;color:var(--teal);font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.nl{display:block;font-weight:700;margin:12px 0 6px;font-size:14px}
+.isheet textarea{min-height:64px}
+.foot2{position:sticky;bottom:calc(-24px - env(safe-area-inset-bottom));margin:16px -22px calc(-24px - env(safe-area-inset-bottom));padding:14px 22px calc(16px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -8px 24px rgba(74,42,31,.08);display:flex;gap:12px;align-items:center;z-index:3}
+.qp{display:flex;align-items:center;background:var(--soft);border-radius:16px;padding:4px}
+.qp button{width:44px;height:48px;border:0;background:transparent;font-size:22px;border-radius:12px}
+.qp b{min-width:26px;text-align:center;font-size:19px;display:inline-block}
+.add2{display:flex;justify-content:space-between;padding:0 20px;font-size:17px}
+.add2 b{display:inline-block}
+.bump{animation:bmp .3s ease}
+@keyframes bmp{50%{transform:scale(1.15)}}
+.shake{animation:shk .45s ease}
+@keyframes shk{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.fly{position:fixed;left:0;top:0;font-size:34px;z-index:60;pointer-events:none;margin:-17px 0 0 -17px}
 .tot{display:flex;justify-content:space-between;font-size:20px;font-weight:700;margin-top:20px}
 .err{color:#c0392b;font-size:14px;margin-top:8px;min-height:1.2em}
 .ok{text-align:center;padding:16px 0 4px}
@@ -324,9 +376,9 @@ const C=[
   {n:"Cuernito salado",d:"Croissant con jamón ahumado, manchego, lechuga y jitomate.",p:47},
   {n:"Cuernito dulce",d:"Croissant con queso Philadelphia y el relleno que elijas.",p:47,o:[{t:"Relleno",o:["Fresa","Zarzamora","Frambuesa","Blueberry","Cajeta","Nutella","Lechera","Salsa de caramelo"]}]}]}
 ];
-let k=0; C.forEach(c=>c.i.forEach(it=>it.id="i"+(k++)));
+let k=0; C.forEach(c=>c.i.forEach(it=>{it.id="i"+(k++);it.e=c.e;it.c=c.c}));
 const ALL=Object.fromEntries(C.flatMap(c=>c.i).map(i=>[i.id,i]));
-const TIPS=["Sin azúcar","Poca azúcar","Bien caliente","Con hielo extra","Para llevar","Sin cebolla"];
+const TIPS={Café:["Sin azúcar","Poca azúcar","Azúcar aparte","Bien caliente","Tibio","Espuma extra"],Calientito:["Sin azúcar","Poca azúcar","Bien caliente","Tibio","Sin bombones"],Frappés:["Poco hielo","Sin crema batida","Extra crema batida","Menos dulce"],Refrescantes:["Poco hielo","Sin hielo","Bien frío","Sin popote"],Bar:["Poco hielo","Sin hielo","Bien frío","Sin popote"],Crepas:["Bien doradita","Partida a la mitad","Sin crema batida"],Postres:["Partido a la mitad","Para compartir","Sin crema batida"],_:["Sin cebolla","Sin jitomate","Aderezo aparte","Sin picante","Bien dorado","Partido a la mitad"]};
 
 let cart=[],mode="Aquí",name="",dir="",ref="",loc=null;
 try{const s=JSON.parse(localStorage.getItem("eb-cart2")||"null");if(s&&Array.isArray(s.cart)){cart=s.cart.filter(x=>ALL[x.id]);mode=s.mode||mode;name=s.name||"";dir=s.dir||"";ref=s.ref||""}}catch(e){}
@@ -373,51 +425,73 @@ let tt;const toast=m=>{let t=$("toast");if(!t){t=document.createElement("div");t
 const popBar=()=>{const b=$("bar");b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")};
 
 const shade=$("shade"),sheet=$("sheet");
-const open=h=>{sheet.innerHTML=`<div class="grab"></div>`+h;sheet.scrollTop=0;shade.classList.add("on");document.body.style.overflow="hidden"};
+const open=(h,c)=>{sheet.className="sheet"+(c?" "+c:"");sheet.innerHTML=`<div class="grab"></div>`+h;sheet.scrollTop=0;shade.classList.add("on");document.body.style.overflow="hidden"};
 const close=()=>{shade.classList.remove("on");document.body.style.overflow=""};
 shade.addEventListener("click",e=>{if(e.target===shade)close()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 
+const cup=k=>`<svg viewBox="0 0 40 40" width="${24+k*7}" height="${24+k*7}" aria-hidden="true"><path d="M8 12h22l-2.5 20a3 3 0 0 1-3 2.6H13.5a3 3 0 0 1-3-2.6z" fill="currentColor" opacity=".9"/><path d="M30 16h3a4 4 0 0 1 0 8h-4" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15 3c-2 3 2 4 0 7M21 3c-2 3 2 4 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".5"/></svg>`;
+function fly(from,emo){
+  try{const r=from.getBoundingClientRect(),f=document.createElement("span");f.className="fly";f.textContent=emo;document.body.append(f);
+   const x0=r.left+r.width/2,y0=r.top,x1=innerWidth/2-Math.min(innerWidth,700)/2+60,y1=innerHeight-44;
+   f.animate([{transform:`translate(${x0}px,${y0}px) scale(1)`,opacity:1},{transform:`translate(${(x0+x1)/2}px,${Math.min(y0,y1)-140}px) scale(1.5)`,opacity:1,offset:.45},{transform:`translate(${x1}px,${y1}px) scale(.4)`,opacity:.2}],{duration:750,easing:"cubic-bezier(.5,0,.5,1)"}).onfinish=()=>f.remove()}catch(e){}
+}
 function itemSheet(id,idx){
   const it=ALL[id],ed=idx!=null?cart[idx]:null;
   let q=ed?ed.q:1,si=ed?ed.si:(it.s?Math.min(1,it.s.length-1):0),op=ed?[...ed.op]:(it.o||[]).map(()=>null),ex=ed?[...ed.ex]:[];
-  const extras=it.x?X[it.x]:[];
-  open(`<h2>${it.n}</h2>${it.d?`<p class="d">${it.d}</p>`:""}
-   ${it.s?`<span class="lbl">Tamaño</span><div class="opts" id="sz">${it.s.map((z,i)=>`<button type="button" data-v="${i}" aria-pressed="${i==si}">${z[0]}<small>${money(z[1])}</small></button>`).join("")}</div>`:""}
-   ${(it.o||[]).map((g,gi)=>`<span class="lbl">${g.t} <small>· elige uno</small></span><div class="opts" data-g="${gi}">${g.o.map(o=>`<button type="button" data-v="${esc(o)}" aria-pressed="${op[gi]===o}">${o}</button>`).join("")}</div>`).join("")}
-   ${extras.length?`<span class="lbl">Extras <small>· opcional</small></span><div class="opts" id="ex">${extras.map((e,i)=>`<button type="button" data-v="${i}" aria-pressed="${ex.includes(i)}">${e[0]}<small>${e[1]?"+"+money(e[1]):"sin costo"}</small></button>`).join("")}</div>`:""}
-   <span class="lbl">Cantidad</span>
-   <div class="qty"><button type="button" id="m" aria-label="Menos">−</button><b id="qn"></b><button type="button" id="p" aria-label="Más">+</button></div>
-   <div id="mx" hidden><span class="lbl">¿Los quieres iguales?</span><div class="opts" id="mxo"><button type="button" style="flex:1;text-align:center" data-v="0" aria-pressed="true">Iguales</button><button type="button" style="flex:1;text-align:center" data-v="1" aria-pressed="false">Cada uno distinto</button></div></div>
-   <div id="notes"></div>
-   <div class="chips">${TIPS.map(t=>`<button type="button" data-t="${t}">+ ${t}</button>`).join("")}</div>
-   <div class="err" id="er"></div>
-   <div class="row" style="margin-top:12px"><button type="button" class="btn g" id="x">${ed?"Volver":"Cancelar"}</button><button type="button" class="btn" id="ok"></button></div>`);
+  const extras=it.x?X[it.x]:[],tips=TIPS[it.c]||TIPS._,cupish=/Café|Calientito|Frappés|Refrescantes/.test(it.c)&&it.s&&it.s.length>1&&!/Jarra|Copa/.test(it.s.map(z=>z[0]).join());
+  open(`<div class="ih">
+     <button type="button" class="xc" id="x" aria-label="Cerrar">✕</button>
+     <span class="ie" aria-hidden="true">${it.e}</span>
+     <h2>${it.n}</h2>${it.d?`<p class="d">${it.d}</p>`:""}
+     <span class="ip" id="ip"></span>
+   </div>
+   ${it.s?`<div class="blk"><span class="lbl">📏 Tamaño</span><div class="sz" id="sz" style="grid-template-columns:repeat(${it.s.length},minmax(0,1fr))">${it.s.map((z,i)=>{const [a,ml]=z[0].split(" · ");return `<button type="button" data-v="${i}" aria-pressed="${i==si}">${cupish?cup(i):""}<b>${a}</b>${ml?`<small>${ml}</small>`:""}<em>${money(z[1])}</em></button>`}).join("")}</div></div>`:""}
+   ${(it.o||[]).map((g,gi)=>`<div class="blk"><span class="lbl">${g.t.includes("Base")?"🥛":"🎨"} ${g.t} <small>· elige uno</small></span><div class="pills" data-g="${gi}">${g.o.map(o=>`<button type="button" data-v="${esc(o)}" aria-pressed="${op[gi]===o}"><i aria-hidden="true">✓</i>${o}</button>`).join("")}</div></div>`).join("")}
+   ${extras.length?`<div class="blk"><span class="lbl">✨ Extras <small>· opcional</small></span><div class="exs" id="ex">${extras.map((e,i)=>`<button type="button" data-v="${i}" aria-pressed="${ex.includes(i)}"><span>${e[0]}</span><small>${e[1]?"+"+money(e[1]):"gratis"}</small><i aria-hidden="true"></i></button>`).join("")}</div></div>`:""}
+   <div class="blk"><span class="lbl">📝 ¿Cómo lo quieres? <small>· opcional</small></span>
+    <div class="tips">${tips.map((t,i)=>`<button type="button" data-t="${t}" class="t${i%3}">${t}</button>`).join("")}</div>
+    <div id="mx" hidden><div class="seg2" id="mxo"><button type="button" data-v="0" aria-pressed="true">Todos iguales</button><button type="button" data-v="1" aria-pressed="false">Cada uno distinto</button></div></div>
+    <div id="notes"></div>
+   </div>
+   <div class="err" id="er" role="alert"></div>
+   <div class="foot2">
+     <div class="qp"><button type="button" id="m" aria-label="Menos">−</button><b id="qn"></b><button type="button" id="p" aria-label="Más">+</button></div>
+     <button type="button" class="btn add2" id="ok"><span>${ed?"Guardar":"Agregar"}</span><b id="okp"></b></button>
+   </div>`,"isheet");
   let diff=false,last=null;const vals=[ed?ed.note:""];
   const keep=()=>sheet.querySelectorAll("#notes textarea").forEach((t,i)=>vals[i]=t.value);
   const drawNotes=()=>{keep();$("mx").hidden=!!ed||q<2;if(q<2)diff=false;
     const n=diff?q:1;
-    $("notes").innerHTML=Array.from({length:n},(_,i)=>`<label class="lbl" for="nt${i}">${diff?`${it.n} ${i+1}`:"Nota"} <small>· opcional</small></label><textarea id="nt${i}" data-k="${i}" placeholder="${diff?(i?"Ej. sin jitomate ni cebolla":"Ej. con todo"):"Escribe cómo lo quieres…"}">${esc(vals[i]||"")}</textarea>`).join("");
-    last=$("nt0")};
+    $("notes").innerHTML=Array.from({length:n},(_,i)=>`${diff?`<label class="nl" for="nt${i}">${it.e} ${it.n} ${i+1}</label>`:""}<textarea id="nt${i}" placeholder="${diff?(i?"Ej. sin jitomate ni cebolla":"Ej. con todo"):"Escribe aquí tu nota o toca una opción de arriba"}">${esc(vals[i]||"")}</textarea>`).join("");
+    last=null};
   $("notes").addEventListener("focusin",e=>{if(e.target.tagName==="TEXTAREA")last=e.target});
-  $("mxo").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;diff=b.dataset.v==="1";$("mxo").querySelectorAll("button").forEach(o=>o.setAttribute("aria-pressed",o===b));drawNotes();if(diff)$("nt1").focus()});
-  const upd=()=>{drawNotes();$("qn").textContent=q;$("ok").textContent=(ed?"Guardar · ":"Agregar · ")+money(q*unit({id,si,ex}))};upd();
-  $("m").onclick=()=>{if(q>1){q--;upd()}};$("p").onclick=()=>{q++;upd()};
-  const pick=(box,fn)=>box&&box.addEventListener("click",e=>{const b=e.target.closest("button");if(b){fn(b,box);upd()}});
+  $("mxo").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;diff=b.dataset.v==="1";$("mxo").querySelectorAll("button").forEach(o=>o.setAttribute("aria-pressed",o===b));drawNotes();if(diff)$("nt0").focus()});
+  const bump=el=>{el.classList.remove("bump");void el.offsetWidth;el.classList.add("bump")};
+  let lastQ=q;
+  const upd=()=>{if(q!==lastQ||!$("notes").innerHTML)drawNotes();lastQ=q;$("qn").textContent=q;
+    const u=unit({id,si,ex});$("ip").textContent=money(u);$("okp").textContent=money(q*u);bump($("okp"));bump($("ip"))};
+  drawNotes();upd();
+  $("m").onclick=()=>{if(q>1){q--;upd();bump($("qn"))}};$("p").onclick=()=>{q++;upd();bump($("qn"))};
+  const pick=(box,fn)=>box&&box.addEventListener("click",e=>{const b=e.target.closest("button");if(b){fn(b,box);bump(b);upd()}});
   pick($("sz"),(b,box)=>{si=+b.dataset.v;box.querySelectorAll("button").forEach(o=>o.setAttribute("aria-pressed",o===b))});
   sheet.querySelectorAll("[data-g]").forEach(box=>pick(box,b=>{op[+box.dataset.g]=b.dataset.v;box.querySelectorAll("button").forEach(o=>o.setAttribute("aria-pressed",o===b));$("er").textContent=""}));
   pick($("ex"),b=>{const v=+b.dataset.v;ex=ex.includes(v)?ex.filter(z=>z!==v):[...ex,v].sort();b.setAttribute("aria-pressed",ex.includes(v))});
-  sheet.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const a=last||$("nt0"),t=b.dataset.t;a.value=a.value.trim()?a.value.trim()+", "+t.toLowerCase():t});
+  sheet.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const a=last||$("nt0"),t=b.dataset.t,cur=a.value.trim();
+    const parts=cur?cur.split(/,\s*/):[];const i=parts.findIndex(x=>x.toLowerCase()===t.toLowerCase());
+    if(i>-1)parts.splice(i,1);else parts.push(parts.length?t.toLowerCase():t);
+    a.value=parts.join(", ");if(a.value)a.value=a.value[0].toUpperCase()+a.value.slice(1);
+    b.classList.toggle("on",i<0);bump(b)});
   $("x").onclick=ed?cartSheet:close;
   $("ok").onclick=()=>{
     const miss=(it.o||[]).findIndex((g,gi)=>!op[gi]);
-    if(miss>-1){$("er").textContent="Elige "+it.o[miss].t.toLowerCase().replace(" sin costo","")+" para continuar.";sheet.querySelector(`[data-g="${miss}"]`).scrollIntoView({behavior:"smooth",block:"center"});return}
+    if(miss>-1){$("er").textContent="👆 Elige "+it.o[miss].t.toLowerCase()+" para continuar.";const bx=sheet.querySelector(`[data-g="${miss}"]`);bx.scrollIntoView({behavior:"smooth",block:"center"});bx.classList.remove("shake");void bx.offsetWidth;bx.classList.add("shake");return}
     keep();
     const put=(qq,note)=>{const key=JSON.stringify([id,si,op,ex,note]),same=cart.find(x=>JSON.stringify([x.id,x.si,x.op,x.ex,x.note])===key);same?same.q+=qq:cart.push({id,q:qq,si,op:[...op],ex:[...ex],note})};
     if(ed){cart[idx]={id,q,si,op,ex,note:(vals[0]||"").trim()}}
     else if(diff){for(let i=0;i<q;i++)put(1,(vals[i]||"").trim())}
     else put(q,(vals[0]||"").trim());
-    refresh();if(ed)cartSheet();else{close();popBar()}
+    refresh();if(ed)cartSheet();else{fly($("ok"),it.e);close();setTimeout(popBar,600);toast(it.e+" "+it.n+" agregado")}
   };
 }
 
@@ -479,7 +553,7 @@ $("openCart").onclick=cartSheet;
 $("q").addEventListener("input",drawMenu);
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(+b.dataset.i)});
 refresh();
-{const APP_VER="1.1";
+{const APP_VER="1.2";
  if("serviceWorker" in navigator&&location.protocol!=="file:"){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{})}
  let busy=false;
  const chk=()=>{if(busy||location.protocol==="file:")return;busy=true;
