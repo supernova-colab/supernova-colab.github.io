@@ -11,13 +11,13 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="description" content="Menú de El Beneficio, cafetería en Teocelo, Veracruz. Productores de café desde 1883. Haz tu pedido de café, frappés, crepas y baguettes por WhatsApp.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Archivo:wght@700;800&family=Nunito:ital,wght@1,800;1,900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16110f);--card:light-dark(#ffffff,#211a17);--soft:light-dark(#f4f8f8,#1d2324);--ink:light-dark(#2b1a14,#f3ece7);--mute:light-dark(#6e5f58,#b9aaa2);--line:light-dark(#e4ebeb,#342a25);--teal:light-dark(#17808d,#3fb3c1);--tealbg:#17808d;--brown:#4a2a1f;--lime:#c6d22a}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#ffffff;--card:#ffffff;--soft:#f3f8f8;--ink:#2b1a14;--mute:#6e5f58;--line:#e2eaea;--teal:#17808d;--tealbg:#17808d;--brown:#4a2a1f;--lime:#c6d22a;--sun:#f7eaa3;--rose:#f3b4a4}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 h1,h2,h3{margin:0;line-height:1.15}
+.acc{font-family:Nunito,sans-serif;font-style:italic;font-weight:900}
 .script{font-family:Pacifico,cursive;font-weight:400}
 button{font:inherit;cursor:pointer;color:inherit}
 button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
@@ -27,19 +27,24 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 <body>
 
 <style>
-.hero{position:relative;color:#fff;text-align:center;padding:calc(34px + env(safe-area-inset-top)) 20px 40px;background:#2a1712 url(beans.jpg) center/cover;isolation:isolate}
-.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(42,23,18,.55),rgba(42,23,18,.82));z-index:-1}
-.hero img{width:clamp(128px,36vw,168px);height:auto;aspect-ratio:1;display:block;margin:0 auto;filter:drop-shadow(0 10px 28px rgba(0,0,0,.45));animation:in .7s ease both}
-.hero h1{font-size:clamp(34px,9vw,48px);margin-top:18px;animation:in .7s .12s ease both}
-.hero svg{display:block;margin:2px auto 0;width:190px;height:16px;animation:in .7s .2s ease both}
-.hero p{margin:14px auto 0;max-width:30ch;color:#eadbd2;animation:in .7s .28s ease both}
+.hero{text-align:center;padding:calc(30px + env(safe-area-inset-top)) 20px 30px;background:#fff;position:relative;overflow:hidden}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;z-index:0}
+.hero::before{width:220px;height:220px;background:var(--sun);opacity:.55;left:-90px;top:-70px}
+.hero::after{width:180px;height:180px;background:var(--rose);opacity:.4;right:-70px;bottom:-60px}
+.hero>*{position:relative;z-index:1}
+.hero img{width:clamp(132px,38vw,170px);height:auto;aspect-ratio:1;display:block;margin:0 auto;filter:drop-shadow(0 8px 20px rgba(74,42,31,.18));animation:in .7s ease both}
+.hero .tt{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:16px;animation:in .7s .12s ease both}
+.hero .tt svg{width:54px;height:20px;flex:none}
+.hero h1{font-size:clamp(34px,9vw,46px);color:var(--brown)}
+.hero .sw{display:block;margin:0 auto;width:180px;height:14px;animation:in .7s .2s ease both}
+.hero p{margin:12px auto 0;color:var(--teal);font-size:17px;animation:in .7s .28s ease both}
 @keyframes in{from{opacity:0;transform:translateY(14px)}}
 </style>
 <header class="hero">
-  <img src="logo.png" alt="El Beneficio, productores de café desde 1883" width="168" height="168">
-  <h1 class="script">¡Bienvenidos!</h1>
-  <svg viewBox="0 0 190 16" aria-hidden="true"><path d="M4 12C60 2 130 2 186 9" stroke="#c6d22a" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
-  <p>Arma tu pedido, agrega tus notas y envíalo en segundos.</p>
+  <img src="logo.png" alt="El Beneficio, productores de café desde 1883" width="170" height="170">
+  <div class="tt"><svg viewBox="0 0 54 20" aria-hidden="true" fill="none" stroke="#17808d" stroke-width="1.6" stroke-linecap="round"><path d="M2 10h50"/><path d="M12 10c2-5 6-6 9-6-1 4-5 6-9 6zM12 10c2 5 6 6 9 6-1-4-5-6-9-6zM26 10c2-5 6-6 9-6-1 4-5 6-9 6zM26 10c2 5 6 6 9 6-1-4-5-6-9-6zM40 10c2-4 5-5 8-5-1 3-4 5-8 5z"/></svg><h1 class="script">¡Bienvenidos!</h1><span style="display:inline-flex;transform:scaleX(-1)"><svg viewBox="0 0 54 20" aria-hidden="true" fill="none" stroke="#17808d" stroke-width="1.6" stroke-linecap="round"><path d="M2 10h50"/><path d="M12 10c2-5 6-6 9-6-1 4-5 6-9 6zM12 10c2 5 6 6 9 6-1-4-5-6-9-6zM26 10c2-5 6-6 9-6-1 4-5 6-9 6zM26 10c2 5 6 6 9 6-1-4-5-6-9-6zM40 10c2-4 5-5 8-5-1 3-4 5-8 5z"/></svg></span></div>
+  <svg class="sw" viewBox="0 0 180 14" aria-hidden="true"><path d="M4 10C55 2 125 2 176 8" stroke="#c6d22a" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
+  <p class="acc">Productores de café desde 1883 ☕</p>
 </header>
 
 <style>
@@ -49,8 +54,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 .search input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 16px 12px 44px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%2317808d' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='9' cy='9' r='6'/%3E%3Cpath d='m14 14 4 4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:14px center}
 .tabs{display:flex;gap:10px;overflow-x:auto;padding:12px 20px 14px;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tabs button{flex:none;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:500;transition:background .2s,color .2s}
-.tabs button[aria-pressed=true]{background:var(--tealbg);color:#fff;border-color:var(--tealbg)}
+.tabs button{flex:none;min-height:46px;padding:0 16px 0 12px;display:flex;align-items:center;gap:7px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:500;transition:background .2s,color .2s}
+.tabs button[aria-pressed=true]{background:var(--tealbg);color:#fff;border-color:var(--tealbg);box-shadow:0 6px 16px rgba(23,128,141,.28)}
+.tabs .e{font-size:20px;line-height:1}
 </style>
 <div class="tools"><div class="in">
   <div class="search"><input type="search" id="q" placeholder="Buscar: latte, crepa, mojito…" aria-label="Buscar en el menú" autocomplete="off"></div>
@@ -59,19 +65,35 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 
 <style>
 main{max-width:760px;margin:auto;padding:0 20px 24px}
-.sec{padding-top:34px;scroll-margin-top:150px}
-.sec header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
-.sec h2{font-size:28px;color:var(--teal)}
-.sec .sub{margin:0 0 16px;color:var(--mute);font-size:14px}
+.sec{padding-top:26px;animation:swap .35s ease both}
+@keyframes swap{from{opacity:0;transform:translateX(18px)}}
+.sec>header{text-align:center;margin-bottom:22px}
+.rib{display:inline-block;position:relative;margin:0 34px}
+.rib h2{position:relative;z-index:1;background:#fff;border:2.5px solid var(--teal);border-radius:6px;padding:4px 26px 8px;font-size:clamp(26px,7vw,32px);color:var(--brown);transform:rotate(-2deg)}
+.rib::before,.rib::after{content:"";position:absolute;top:14px;width:36px;height:38px;border:2.5px solid var(--teal);background:#e8f4f5;z-index:0}
+.rib::before{left:-26px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,30% 50%);transform:rotate(-2deg)}
+.rib::after{right:-26px;clip-path:polygon(0 0,100% 0,70% 50%,100% 100%,0 100%);transform:rotate(-2deg)}
+.sec .em{font-size:34px;display:block;margin-bottom:6px;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.sec .sub{margin:16px 0 0;color:var(--teal);font-size:16px}
+.promo{margin-top:22px;background:var(--tealbg);color:#fff;border-radius:18px;padding:20px 22px;position:relative;overflow:hidden}
+.promo::after{content:"";position:absolute;right:-55px;bottom:-55px;width:110px;height:110px;border-radius:50%;background:var(--sun);opacity:.22}
+.promo>*{position:relative;z-index:1}
+.promo h3{color:var(--lime);font-size:18px;margin-bottom:8px}
+.promo ul{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:15px}
+.promo li{display:flex;justify-content:space-between;gap:12px}
+.pn{display:flex;gap:12px;margin-top:26px}
+.pn button{flex:1;min-height:56px;border-radius:16px;border:1px solid var(--line);background:var(--soft);font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 12px}
+.pn button.nx{background:var(--brown);color:#fff;border-color:var(--brown)}
 .list{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:680px){.list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .item{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 16px 16px 18px;transition:transform .15s,border-color .2s;animation:in .45s ease both}
 .item:hover{border-color:var(--teal)}
 .item:active{transform:scale(.98)}
 .item .t{flex:1}
-.item h3{font-size:16px}
+.item h3{font-family:Archivo,sans-serif;font-weight:800;font-size:15px;text-transform:uppercase;letter-spacing:.01em}
 .item p{margin:4px 0 0;color:var(--mute);font-size:14px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.item .pr{display:block;margin-top:8px;font-weight:700;color:var(--teal)}
+.item .pr{display:inline-block;margin-top:8px;font-weight:700;color:var(--teal);background:#e8f4f5;border-radius:8px;padding:1px 9px}
 .add{flex:none;width:44px;height:44px;border-radius:50%;background:var(--tealbg);color:#fff;display:grid;place-items:center;font-size:24px;line-height:1}
 .qb{flex:none;min-width:44px;height:44px;border-radius:22px;background:var(--brown);color:var(--lime);display:grid;place-items:center;font-weight:700;padding:0 12px}
 .empty{padding:48px 0;text-align:center;color:var(--mute)}
@@ -119,7 +141,7 @@ textarea{min-height:84px;resize:vertical}
 .btn.g{flex:0 0 auto;padding:0 20px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .ci{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
 .ci .t{flex:1}
-.ci h3{font-size:16px}
+.ci h3{font-family:Archivo,sans-serif;font-weight:800;font-size:15px;text-transform:uppercase}
 .ci .dt{font-size:14px;color:var(--mute);margin-top:2px}
 .ci .nt{font-size:14px;color:var(--teal);margin-top:4px;font-style:italic}
 .ci .ac{display:flex;gap:16px;margin-top:6px}
@@ -154,7 +176,7 @@ const X={
  bag:[["Aguacate",17],["Extra mozzarella",19],["Extra suizo",19],["Extra manchego",19],["Extra mezcla 4 quesos",19]]
 };
 const C=[
- {c:"Café",sub:"Café de Teocelo",i:[
+ {e:"☕",c:"Café",sub:"Café de Teocelo",pr:{t:"Sabores para tu café",l:[["Crema irlandesa · Vainilla francesa · Amareto",""],["Rompope · Cajeta · Chocolate Hershey's",""],["Leche deslactosada","+$4"],["Cortado al expreso","+$12"]]},i:[
   {n:"Americano",s:S([33,38,48]),x:"leche"},
   {n:"Americano con leche",s:S([38,43,53]),x:"leche"},
   {n:"Lechero",s:S([43,48,59]),x:"leche"},
@@ -164,18 +186,18 @@ const C=[
   {n:"Latte saborizado",s:S([45,58,68]),o:[SAB],x:"leche"},
   {n:"Expreso",p:28,x:"exp"},
   {n:"Expreso doble",p:38,x:"exp"}]},
- {c:"Calientito",i:[
+ {e:"🍫",c:"Calientito",i:[
   {n:"Chocolate",s:S([43,54,63]),x:"leche"},
   {n:"Kids chocolate",d:"Chocolate calientito cubierto de bombones.",s:S([48,59])},
   {n:"Té chai",d:"Preparado con agua.",s:S([44,53,68])},
   {n:"Latte chai",d:"Preparado con leche.",s:S([47,58,73]),x:"leche"},
   {n:"Tisana",s:S([44,53,68]),o:[{t:"Sabor",o:["Fresa – kiwi","Manzana – arándano","Locura de moras"]}]}]},
- {c:"Frappés",sub:"Con leche, yogurt o base no láctea",i:[
+ {e:"🧋",c:"Frappés",sub:"Con leche, yogurt o base no láctea",pr:{t:"¡Deliciosos extras para tu frappé!",l:[["Chispas de chocolate","$12"],["Galletas Oreo o Emperador (3)","$15"]]},i:[
   {n:"Frappé clásico",d:"Capuccino, moka, caramelo, chocolate blanco o vainilla.",s:S([42,53,67]),o:[{t:"Sabor",o:["Capuccino","Moka","Caramelo","Chocolate blanco","Vainilla"]},BASE],x:"frape"},
   {n:"Frappé especial",d:"Intenso, Hershey's, chai, mazapán, rompope, cajeta, Oreo, Emperador o Carlota.",s:S([46,57,73]),o:[{t:"Sabor",o:["Intenso (doble expreso)","Chocolate Hershey's","Chai","Mazapán","Rompope","Cajeta","Galleta Oreo","Galleta Emperador","Carlota"]},BASE],x:"frape"},
   {n:"Frappé de frutos rojos o fresa",s:S([46,57,73]),o:[{t:"Sabor",o:["Frutos rojos","Fresa"]},BASE],x:"frape"},
   {n:"Frappé de mango o chamoyada",s:S([48,59,75]),o:[{t:"Sabor",o:["Mango","Chamoyada de mango"]},BASE],x:"frape"}]},
- {c:"Refrescantes",i:[
+ {e:"🥤",c:"Refrescantes",pr:{t:"¡Agrega a tu soda perlas de lichi!",l:[["Riquísimas perlas de lichi","$17"]]},i:[
   {n:"Soda italiana",s:S([38,48],["MED","GDE"]),o:[{t:"Sabor",o:["Kiwi","Arándano","Sandía"]}],x:"soda"},
   {n:"Té helado",s:S([48,88],["Vaso","Jarra"])},
   {n:"Zarzaparrilla",d:"Refresco de raíz elaborado en Teocelo.",p:18},
@@ -183,19 +205,19 @@ const C=[
   {n:"Malteada especial",p:45,o:[{t:"Sabor",o:["Fresa","Mango","Rompope"]}]},
   {n:"Agua mineral",p:29},
   {n:"Botella de agua",p:23}]},
- {c:"Bar",sub:"Cerveza, tinto y mixología · límite de tres servicios por cliente",i:[
+ {e:"🍹",c:"Bar",sub:"Cerveza, tinto y mixología · límite de tres servicios por cliente",i:[
   {n:"Licor de café o naranja",d:"Elaborado en Teocelo. Caballito de 2 oz.",p:23,o:[{t:"Licor",o:["Café","Naranja"]}]},
   {n:"Cerveza",d:"Cuartito.",p:25,o:[{t:"Marca",o:["Indio","XX Lager"]}]},
   {n:"Clericot",d:"Refrescante y frutal, con pera, manzana y fresas.",s:S([76,215],["Copa","Jarra"])},
   {n:"Mojito",d:"Menta fresca, limón y ron blanco.",p:47},
   {n:"Daiquirí",d:"Coctel con un toque de ron blanco.",p:47,o:[{t:"Sabor",o:["Fresa","Mango"]}]}]},
- {c:"Crepas",sub:"Dulces con acompañamiento sin costo",i:[
+ {e:"🥞",c:"Crepas",sub:"Dulces con acompañamiento sin costo",pr:{t:"¡Agrega más sabor a tu crepa!",l:[["Queso Filadelfia o bola de helado","$19"],["Fresa natural","$22"],["Más queso en crepas saladas","$19"]]},i:[
   ...[["Fresa",42],["Zarzamora",42],["Frambuesa",46],["Blueberry",46],["Lechera",42],["Nutella",53],["Nutella con plátano",58],["Cajeta",48]].map(([n,p])=>({n:"Crepa de "+n.toLowerCase().replace("blueberry","blueberry"),p,o:[ACOMP],x:"crepaD"})),
   {n:"Crepa de jamón ahumado",d:"Toque de aderezo de mayonesa chipotle.",p:48,x:"crepaS"},
   {n:"Crepa italiana",d:"Mozzarella, peperoni y salsa de tomate estilo italiano.",p:60,x:"crepaS"},
   {n:"Crepa cuatro quesos",d:"Monterrey Jack, chihuahua, asadero y cheddar.",p:58,x:"crepaS"},
   {n:"Crepa hawaiana",d:"Jamón ahumado, mozzarella, piña y salsa de tomate.",p:63,x:"crepaS"}]},
- {c:"Baguettes",i:[
+ {e:"🥖",c:"Baguettes",pr:{t:"¡Deliciosos extras para tu baguette!",l:[["Aguacate","$17"],["Quesos: mozzarella, suizo, manchego o mezcla","$19"]]},i:[
   {n:"Clásico",d:"Jamón ahumado, queso suizo y americano, lechuga, jitomate y olivos.",p:57,x:"bag"},
   {n:"Cheese lover",d:"Mezcla de seis quesos fundidos con aderezo Thousand Island.",p:69,x:"bag"},
   {n:"Italiano",d:"Mozzarella, peperoni, salsa italiana, olivos y finas hierbas.",p:69,x:"bag"},
@@ -208,18 +230,18 @@ const C=[
   {n:"Criollo (Uruguay)",d:"Roast beef importado, queso suizo, tomates deshidratados y salsa uruguaya.",p:88,x:"bag"},
   {n:"Ranchero",d:"Pollo con tocino, vegetales frescos y aderezo ranch.",p:79,x:"bag"},
   {n:"Super Jocho",d:"Salchicha jumbo 100% res con cinco quesos, cebollitas y jalapeños.",p:67}]},
- {c:"Ensaladas",i:[
+ {e:"🥗",c:"Ensaladas",pr:{t:"¡Complementa tu ensalada!",l:[["Pechuga de pollo a las hierbas","$40"],["Filete fresco de tilapia","$49"]]},i:[
   {n:"El Beneficio",d:"Lechuga, fresas, piña en almíbar, arándanos, panela y aderezo de tamarindo.",p:69,x:"ens"},
   {n:"Alegría",d:"Cuatro quesos, manzana, pera, arándanos y vinagreta de frambuesa al chipotle.",p:72,x:"ens"},
   {n:"Verde",d:"Vegetales verdes, aguacate, mozzarella y panela con pechuga de pollo.",p:93,x:"ens"}]},
- {c:"Tapas y snacks",i:[
+ {e:"🍟",c:"Tapas y snacks",i:[
   {n:"Tapa Mar & Tierra",d:"Surimi a las finas hierbas, mozzarella, aguacate y tomate deshidratado.",p:78},
   {n:"Tapas italianas",d:"Salsa de tomate, mozzarella, peperoni y olivos.",p:68},
   {n:"Deli Deli (dulces)",d:"Queso Philadelphia, pera, granola y miel de maple.",p:68},
   {n:"Papas a la francesa",p:43},
   {n:"Papas con queso",d:"Bañadas en mezcla de cinco quesos.",p:55},
   {n:"Deditos de queso",d:"Mozzarella empanizado y crujiente.",p:73}]},
- {c:"Postres",i:[
+ {e:"🍰",c:"Postres",i:[
   {n:"Pastel doble chocolate",p:47},
   {n:"Galletas tradicionales",d:"Horneadas a la leña. Pregunta disponibilidad.",p:23,o:[{t:"Tipo",o:["Polvorones de naranja","Doraditos de limón","Doraditos de mantequilla","Rosquillas de requesón","Bizcochos glaseados","Marranitos de panela","Tlaxcales de maíz"]}]},
   {n:"Helado",d:"Bowl de fresa, vainilla y chocolate con fresas, chocolate y caramelo.",p:63},
@@ -242,17 +264,30 @@ const unit=l=>{const it=ALL[l.id];return (it.s?it.s[l.si][1]:it.p)+(l.ex||[]).re
 const detail=l=>{const it=ALL[l.id];return [it.s&&it.s.length>1||it.s?it.s[l.si][0]:"",...(l.op||[]),...(l.ex||[]).map(j=>"+ "+X[it.x][j][0])].filter(Boolean).join(" · ")};
 const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 
-$("tabs").innerHTML=C.map((c,i)=>`<button type="button" data-i="${i}" aria-pressed="${i==0}">${c.c}</button>`).join("");
+let cur=0;
+try{const h=+localStorage.getItem("eb-cat");if(C[h])cur=h}catch(e){}
+$("tabs").innerHTML=C.map((c,i)=>`<button type="button" data-i="${i}" aria-pressed="${i==cur}"><span class="e" aria-hidden="true">${c.e}</span>${c.c}</button>`).join("");
+const card=(it,j)=>{const n=cart.filter(x=>x.id==it.id).reduce((a,x)=>a+x.q,0);
+  return `<button type="button" class="item" data-id="${it.id}" style="animation-delay:${Math.min(j,10)*35}ms"><span class="t"><h3>${it.n}</h3>${it.d?`<p>${it.d}</p>`:""}<span class="pr">${it.s?"desde ":""}${money(fromP(it))}</span></span>${n?`<span class="qb" aria-label="${n} en tu pedido">${n}</span>`:`<span class="add" aria-hidden="true">+</span>`}</button>`};
 function drawMenu(){
   const q=norm($("q").value.trim());
-  const html=C.map((c,i)=>{
-    const items=c.i.filter(it=>!q||norm(it.n+" "+(it.d||"")+" "+c.c+" "+(it.o||[]).map(o=>o.o.join(" ")).join(" ")).includes(q));
-    if(!items.length)return"";
-    return `<section class="sec" id="cat-${i}" data-i="${i}"><header><h2 class="script">${c.c}</h2></header>${c.sub?`<p class="sub">${c.sub}</p>`:`<div style="height:10px"></div>`}<div class="list">${items.map((it,j)=>{
-      const n=cart.filter(x=>x.id==it.id).reduce((a,x)=>a+x.q,0);
-      return `<button type="button" class="item" data-id="${it.id}" style="animation-delay:${Math.min(j,8)*35}ms"><span class="t"><h3>${it.n}</h3>${it.d?`<p>${it.d}</p>`:""}<span class="pr">${it.s?"desde ":""}${money(fromP(it))}</span></span>${n?`<span class="qb" aria-label="${n} en tu pedido">${n}</span>`:`<span class="add" aria-hidden="true">+</span>`}</button>`}).join("")}</div></section>`}).join("");
-  $("menu").innerHTML=html||`<p class="empty">No encontramos “${esc($("q").value)}”. Prueba con otra palabra.</p>`;
-  watch();
+  if(q){
+    const hits=C.flatMap(c=>c.i.filter(it=>norm(it.n+" "+(it.d||"")+" "+c.c+" "+(it.o||[]).map(o=>o.o.join(" ")).join(" ")).includes(q)));
+    $("menu").innerHTML=hits.length?`<section class="sec"><header><span class="em" aria-hidden="true">🔎</span><div class="rib"><h2 class="script">Resultados</h2></div></header><div class="list">${hits.map(card).join("")}</div></section>`:`<p class="empty">No encontramos “${esc($("q").value)}”. Prueba con otra palabra.</p>`;
+    return;
+  }
+  const c=C[cur],pv=C[cur-1],nx=C[cur+1];
+  $("menu").innerHTML=`<section class="sec"><header><span class="em" aria-hidden="true">${c.e}</span><div class="rib"><h2 class="script">${c.c}</h2></div>${c.sub?`<p class="sub acc">${c.sub}</p>`:""}</header>
+   <div class="list">${c.i.map(card).join("")}</div>
+   ${c.pr?`<div class="promo"><h3 class="acc">${c.pr.t}</h3><ul>${c.pr.l.map(([a,b])=>`<li><span>${a}</span><b>${b}</b></li>`).join("")}</ul></div>`:""}
+   <div class="pn">${pv?`<button type="button" data-go="${cur-1}">← ${pv.e} ${pv.c}</button>`:""}${nx?`<button type="button" class="nx" data-go="${cur+1}">${nx.e} ${nx.c} →</button>`:""}</div></section>`;
+}
+function go(i){
+  cur=i;try{localStorage.setItem("eb-cat",i)}catch(e){}
+  if($("q").value)$("q").value="";
+  $("tabs").querySelectorAll("button").forEach(b=>{const on=+b.dataset.i===i;b.setAttribute("aria-pressed",on);if(on)b.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})});
+  drawMenu();
+  const top=document.querySelector(".tools").offsetTop;if(scrollY>top)scrollTo({top,behavior:"smooth"});
 }
 function drawBar(){
   const n=cart.reduce((a,x)=>a+x.q,0),t=cart.reduce((a,x)=>a+x.q*unit(x),0);
@@ -349,18 +384,10 @@ function cartSheet(){
   };
 }
 
-let obs;
-function watch(){
-  if(obs)obs.disconnect();
-  obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){const i=e.target.dataset.i;$("tabs").querySelectorAll("button").forEach(b=>{const on=b.dataset.i===i;b.setAttribute("aria-pressed",on);if(on)b.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})})}})},{rootMargin:"-160px 0px -60% 0px"});
-  document.querySelectorAll(".sec").forEach(s=>obs.observe(s));
-}
-$("menu").addEventListener("click",e=>{const b=e.target.closest(".item");if(b)itemSheet(b.dataset.id)});
+$("menu").addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)return go(+g.dataset.go);const b=e.target.closest(".item");if(b)itemSheet(b.dataset.id)});
 $("openCart").onclick=cartSheet;
 $("q").addEventListener("input",drawMenu);
-$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
-  if($("q").value){$("q").value="";drawMenu()}
-  const s=$("cat-"+b.dataset.i);if(s)s.scrollIntoView({behavior:"smooth"})});
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(+b.dataset.i)});
 refresh();
 }
 </script>
